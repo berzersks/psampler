@@ -191,8 +191,9 @@ extern zend_module_entry psampler_module_entry;
  *   0.6.0 - Adicionada evidencia nativa de ring ao scan de PCMAnalyzer.
  *   0.6.1 - Cache LRU process-wide dos bancos FIR sinc-Kaiser.
  *   0.7.0 - AcousticStreamAnalyzer incremental orientado a eventos.
+ *   0.8.0 - MonotonicTimerFd no Linux e funcao experimental psampler_rtp_parse().
  */
-#define PHP_PSAMPLER_VERSION "0.7.0"
+#define PHP_PSAMPLER_VERSION "0.8.0"
 
 #ifdef PHP_WIN32
 #   define PHP_PSAMPLER_API __declspec(dllexport)

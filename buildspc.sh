@@ -11,7 +11,7 @@ rsync -a --exclude='/.git/' --exclude='/.idea/' --exclude='/cmake-build-debug/' 
   --exclude='/perf-pcm.data' --exclude='/perf-pcm.data.old' \
   /home/lotus/projetos/psampler/ /home/lotus/CLionProjects/pcg729/downloads/psampler/
 
-bin/spc build --build-cli "psampler" --no-strip --enable-zts
+bin/spc build --build-cli "psampler,swoole" --no-strip --enable-zts
 buildroot/bin/php -v
 buildroot/bin/php --ri psampler
 

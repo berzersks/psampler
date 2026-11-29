@@ -6,6 +6,7 @@
 #include "ext/standard/info.h"
 #include "Zend/zend_exceptions.h"
 #include "php_psampler.h"
+#include "monotonic_timerfd.h"
 #include "byte_buffer.h"
 #include "binary_buffer.h"
 #include "swoole_bridge.h"
@@ -937,6 +938,13 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_stereoToMono, 0, 1, IS_STRING, 0
     ZEND_ARG_TYPE_INFO(0, pcmData, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_psampler_rtp_parse, 0, 3, IS_STRING, 1)
+    ZEND_ARG_TYPE_INFO(0, source, IS_OBJECT, 0)
+    ZEND_ARG_TYPE_INFO(0, packetLength, IS_LONG, 0)
+    ZEND_ARG_TYPE_INFO(0, target, IS_OBJECT, 0)
+    ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, strict, _IS_BOOL, 0, "true")
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_psampler_binary_slice, 0, 1, IS_STRING, 0)
     ZEND_ARG_TYPE_INFO(0, source, IS_OBJECT, 0)
     ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, offset, IS_LONG, 0, "0")
@@ -945,6 +953,7 @@ ZEND_END_ARG_INFO()
 
 static const zend_function_entry psampler_functions[] = {
     PHP_FE(psampler_binary_slice, arginfo_psampler_binary_slice)
+    PHP_FE(psampler_rtp_parse, arginfo_psampler_rtp_parse)
     PHP_FE(interleavePcmStereo, arginfo_interleavePcmStereo)
     PHP_FE(monoToStereo, arginfo_monoToStereo)
     PHP_FE(stereoToMono, arginfo_stereoToMono)
@@ -1049,7 +1058,10 @@ PHP_MINIT_FUNCTION(psampler)
     pcm_analyzer_ce = zend_register_internal_class(&ce);
     pcm_analyzer_ce->create_object = pcm_analyzer_create;
     acoustic_register();
-    
+#ifdef PSAMPLER_MONOTONIC_TIMERFD
+    psampler_register_monotonic_timerfd_class();
+#endif
+
     return SUCCESS;
 }
 
@@ -1081,6 +1093,11 @@ PHP_MINFO_FUNCTION(psampler)
     // Classes expostas ao userland
     php_info_print_table_start();
     php_info_print_table_header(2, "Classe", "Metodos / API");
+#ifdef PSAMPLER_MONOTONIC_TIMERFD
+    php_info_print_table_row(2, "MonotonicTimerFd",
+        "__construct(), fd(): int, armAbsoluteNs(int deadlineNs): void, "
+        "disarm(): void, consume(): bool, close(): void");
+#endif
     php_info_print_table_row(2, "Resampler",
         "__construct(?int srcRate, ?int dstRate), reset(): void, "
         "sample(string pcm, ?int srcRate, ?int dstRate): string, "
@@ -1115,6 +1132,8 @@ PHP_MINFO_FUNCTION(psampler)
     php_info_print_table_header(2, "Funcao global", "Assinatura");
     php_info_print_table_row(2, "psampler_binary_slice",
         "psampler_binary_slice(object source, int offset=0, ?int length=null): string");
+    php_info_print_table_row(2, "psampler_rtp_parse",
+        "psampler_rtp_parse(object source, int packetLength, object target, bool strict=true): ?string");
     php_info_print_table_row(2, "interleavePcmStereo",
         "interleavePcmStereo(string leftPcm, string rightPcm): string|false "
         "- intercala dois canais PCM 16-bit (L/R) em stream estereo");

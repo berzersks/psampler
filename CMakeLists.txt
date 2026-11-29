@@ -23,6 +23,8 @@ add_executable(psampler
         psampler_native.h
         psampler_resample.h
         psampler.c
+        monotonic_timerfd.c
+        monotonic_timerfd.h
         pcm_analyzer.c
         acoustic_stream.h
         acoustic_stream_zend.inc

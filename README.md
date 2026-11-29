@@ -572,6 +572,19 @@ file_put_contents('audio_be.pcm', $dataBE);
 - **Validação de Tamanho**: encodeStereo requer arrays de mesmo tamanho
 - **Extensão de Sinal**: Decodificação preserva valores negativos corretamente
 
+## MonotonicTimerFd
+
+Em builds Linux com timerfd e inteiros PHP de 64 bits, `new MonotonicTimerFd()`
+cria um temporizador desarmado e não bloqueante. `armAbsoluteNs(int $deadlineNs)`
+arma uma única expiração com um prazo positivo no relógio de `hrtime(true)`.
+`disarm()` desarma o temporizador e limpa uma expiração pendente. `consume()`
+retorna `true` quando drenou a expiração e `false` quando o FD ainda está vazio.
+
+`fd()` empresta o número do descritor ao reactor. Mantenha o objeto vivo enquanto
+o watcher estiver registrado e remova o watcher antes de chamar `close()`.
+O objeto é o único dono do FD e o fecha também no destrutor. `close()` pode ser
+chamado mais de uma vez. A espera e a revalidação do prazo ficam a cargo do reactor.
+
 ## Compilação
 
 ```bash

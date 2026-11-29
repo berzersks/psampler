@@ -11,6 +11,9 @@
 /* Written only on the process startup/shutdown thread, read-only in requests. */
 static HashTable binary_providers;
 static zend_bool binary_registry_ready;
+/* MINIT-only initialization; permanent interned names are immutable in ZTS.
+ * Zend owns their lifetime. No request class/offset/handler is cached. */
+static zend_string *rtp_property_names[11];
 
 static void binary_provider_free(zval *entry)
 {
@@ -20,6 +23,13 @@ static void binary_provider_free(zval *entry)
 void psampler_binary_registry_init(void)
 {
     zend_hash_init(&binary_providers, 4, NULL, binary_provider_free, 1);
+    static const char * const names[] = {
+        "version", "padding", "extension", "cc", "marker", "payloadType",
+        "sequence", "timestamp", "ssrc", "payloadRaw", "rawPacket"
+    };
+    for (size_t i = 0; i < 11; i++) {
+        rtp_property_names[i] = zend_string_init_interned(names[i], strlen(names[i]), 1);
+    }
     binary_registry_ready = 1;
 }
 
@@ -268,4 +278,131 @@ PHP_FUNCTION(psampler_binary_slice)
         ZVAL_UNDEF(return_value);
         RETURN_THROWS();
     }
+}
+
+
+/* Experimental RTP hydration. The borrowed view never escapes this callback.
+ * Strings are owned before invoking any target property handlers. */
+typedef struct {
+    size_t length;
+    zend_bool strict;
+    zend_long fields[9];
+    zval header, payload, raw;
+} rtp_parse_context;
+
+static unsigned int rtp_byte(const psampler_binary_view *v, size_t i)
+{
+    return i < v->spans[0].length ? v->spans[0].data[i]
+        : v->spans[1].data[i - v->spans[0].length];
+}
+
+static uint32_t rtp_uint(const psampler_binary_view *v, size_t i, size_t n)
+{
+    uint32_t value = 0;
+    while (n--) value = (value << 8) | rtp_byte(v, i++);
+    return value;
+}
+
+static zend_result rtp_copy(const psampler_binary_view *v, size_t offset, size_t length, zval *result)
+{
+    binary_slice_context slice = {0};
+    slice.offset = offset;
+    slice.length = length;
+    slice.result = result;
+    return binary_slice_view(v, &slice);
+}
+
+static zend_result rtp_parse_view(const psampler_binary_view *v, void *opaque)
+{
+    rtp_parse_context *c = opaque;
+    size_t n = c->length, offset, payload_length;
+    unsigned int first, second, padding_length;
+    if (n > v->spans[0].length + v->spans[1].length) {
+        zend_argument_value_error(2, "exceeds the native source length");
+        return FAILURE;
+    }
+    if (n < 12) goto malformed;
+    first = rtp_byte(v, 0);
+    second = rtp_byte(v, 1);
+    c->fields[0] = first >> 6;
+    c->fields[1] = (first >> 5) & 1;
+    c->fields[2] = (first >> 4) & 1;
+    c->fields[3] = first & 15;
+    c->fields[4] = second >> 7;
+    c->fields[5] = second & 127;
+    c->fields[6] = rtp_uint(v, 2, 2);
+    c->fields[7] = rtp_uint(v, 4, 4);
+    c->fields[8] = rtp_uint(v, 8, 4);
+    if (c->strict && c->fields[0] != 2) goto malformed;
+    offset = 12 + 4 * c->fields[3];
+    if (offset > n) goto malformed;
+    if (c->fields[2]) {
+        size_t extension_length;
+        if (n - offset < 4) goto malformed;
+        extension_length = 4 * (size_t) rtp_uint(v, offset + 2, 2);
+        offset += 4;
+        if (extension_length > n - offset) goto malformed;
+        offset += extension_length;
+    }
+    payload_length = n - offset;
+    if (c->strict && c->fields[1]) {
+        if (!payload_length) goto malformed;
+        padding_length = rtp_byte(v, n - 1);
+        if (!padding_length || padding_length > payload_length) goto malformed;
+        payload_length -= padding_length;
+    }
+    if (rtp_copy(v, 0, offset, &c->header) != SUCCESS) return FAILURE;
+    return rtp_copy(v, offset, payload_length, &c->payload);
+malformed:
+    if (c->strict) {
+        zend_value_error("Malformed RTP packet (version, header, extension or padding)");
+        return FAILURE;
+    }
+    /* Compatibility with rtpc: short packets keep defaults, other malformed
+     * packets retain the parsed fixed fields and the entire raw packet. */
+    if (n >= 12) return rtp_copy(v, 0, n, &c->raw);
+    return SUCCESS;
+}
+
+PHP_FUNCTION(psampler_rtp_parse)
+{
+    zval *source, *target;
+    zend_long length;
+    zend_bool strict = 1;
+    rtp_parse_context context = {0};
+    ZEND_PARSE_PARAMETERS_START(3, 4)
+        Z_PARAM_OBJECT(source)
+        Z_PARAM_LONG(length)
+        Z_PARAM_OBJECT(target)
+        Z_PARAM_OPTIONAL
+        Z_PARAM_BOOL(strict)
+    ZEND_PARSE_PARAMETERS_END();
+    if (length < 0) {
+        zend_argument_value_error(2, "must be greater than or equal to 0");
+        RETURN_THROWS();
+    }
+    context.length = (size_t) length;
+    context.strict = strict;
+    ZVAL_NULL(&context.header);
+    ZVAL_EMPTY_STRING(&context.payload);
+    ZVAL_EMPTY_STRING(&context.raw);
+    if (psampler_binary_with_view(source, rtp_parse_view, &context) == SUCCESS) {
+        if (length >= 12) {
+            for (size_t i = 0; i < 9 && !EG(exception); i++) {
+                zval value;
+                ZVAL_LONG(&value, context.fields[i]);
+                zend_update_property_ex(Z_OBJCE_P(target), Z_OBJ_P(target), rtp_property_names[i], &value);
+            }
+        }
+        if (!EG(exception)) zend_update_property_ex(Z_OBJCE_P(target), Z_OBJ_P(target), rtp_property_names[9], &context.payload);
+        if (!EG(exception) && Z_TYPE(context.header) == IS_NULL)
+            zend_update_property_ex(Z_OBJCE_P(target), Z_OBJ_P(target), rtp_property_names[10], &context.raw);
+    }
+    zval_ptr_dtor(&context.payload);
+    zval_ptr_dtor(&context.raw);
+    if (EG(exception)) {
+        zval_ptr_dtor(&context.header);
+        RETURN_THROWS();
+    }
+    RETURN_COPY_VALUE(&context.header);
 }

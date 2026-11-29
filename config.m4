@@ -15,13 +15,29 @@ if test "$PHP_PSAMPLER" != "no"; then
   elif test "$PHP_PSAMPLER_SWOOLE_STATIC" = "yes"; then
     AC_MSG_ERROR([--enable-psampler-swoole-static requires the Swoole bridge])
   fi
+  AC_CACHE_CHECK([for Linux timerfd support], [psampler_cv_timerfd], [
+    AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+#if !defined(__linux__)
+# error Linux timerfd is unavailable
+#endif
+#include <sys/timerfd.h>
+    ]], [[
+      struct itimerspec value = {0};
+      int fd = timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC);
+      return fd < 0 || timerfd_settime(fd, TFD_TIMER_ABSTIME, &value, 0);
+    ]])], [psampler_cv_timerfd=yes], [psampler_cv_timerfd=no])
+  ])
+  if test "$psampler_cv_timerfd" = "yes"; then
+    AC_DEFINE([PSAMPLER_HAVE_TIMERFD], [1], [Linux timerfd is available])
+  fi
+
   dnl PHP_NEW_EXTENSION defines COMPILE_DL_PSAMPLER only for shared builds.
   dnl Runtime ZEND_MOD_OPTIONAL orders MINIT without a mandatory link dependency.
   dnl PHP_ADD_EXTENSION_DEP would reject static psampler + shared Swoole.
   if test "$ext_shared" = "yes"; then
-    PHP_NEW_EXTENSION(psampler, psampler.c byte_buffer.c binary_buffer.c swoole_bridge.c pcm_core.c pcm_buffer.c pcm_analyzer.c, $ext_shared, , [-fno-math-errno])
+    PHP_NEW_EXTENSION(psampler, psampler.c byte_buffer.c binary_buffer.c swoole_bridge.c pcm_core.c pcm_buffer.c pcm_analyzer.c monotonic_timerfd.c, $ext_shared, , [-fno-math-errno])
   else
-    PHP_NEW_EXTENSION(psampler, psampler.c byte_buffer.c binary_buffer.c swoole_bridge.c pcm_core.c pcm_buffer.c, $ext_shared, , [-fno-math-errno])
+    PHP_NEW_EXTENSION(psampler, psampler.c byte_buffer.c binary_buffer.c swoole_bridge.c pcm_core.c pcm_buffer.c monotonic_timerfd.c, $ext_shared, , [-fno-math-errno])
     PHP_ADD_SOURCES([$ext_dir], [pcm_analyzer.c], [-O3 -fno-fast-math])
   fi
   PHP_INSTALL_HEADERS([ext/psampler], [psampler_native.h psampler_binary.h])
