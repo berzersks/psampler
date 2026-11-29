@@ -32,9 +32,12 @@ Isso compila apenas o arquivo do benchmark Go.
 
 ## Executar o benchmark PHP
 
-Com o binário PHP local deste diretório:
+Com o binário PHP local deste diretório, confira as extensões e execute o
+benchmark.
 
 ```bash
+./php --ri psampler
+./php --ri swoole
 ./php voice_benchmark.php \
   --calls=50 \
   --mode=string \
@@ -45,8 +48,8 @@ Com o binário PHP local deste diretório:
   --duration=10
 ```
 
-Para usar outro binário que já tenha Swoole e psampler carregados, substitua
-`./php` pelo caminho correspondente.
+Use o caminho do CLI que carrega Swoole e psampler. As opções de build estão
+no [README da extensão](README.md#compilação).
 
 ## Executar o benchmark Go
 

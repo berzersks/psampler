@@ -9,19 +9,16 @@
  * 3. Envia os chunks em tempo real para o ffplay via pipe
  */
 
-// Carrega a extensão
-// if (!extension_loaded('psampler')) {
-//     $extPath = realpath(__DIR__ . '/.libs/psampler.so');
-//     if (!dl($extPath)) {
-//         die("Erro: Não foi possível carregar a extensão psampler em $extPath\n");
-//     }
-// }
+if (!extension_loaded('psampler')) {
+    fwrite(STDERR, "Carregue a extensão com php -d extension=./modules/psampler.so test_voip_stream.php\n");
+    exit(1);
+}
 
 // Configurações
 $INPUT_FILE = 'audio.wav';
-$TARGET_SAMPLE_RATE = 8000; // Taxa típica de VoIP (Wideband)
+$TARGET_SAMPLE_RATE = 8000; // Taxa de telefonia narrowband
 $CHANNELS = 1;               // VoIP é geralmente mono
-$CHUNK_SAMPLES = 320*1;        // 20ms de áudio a 16kHz (comum em VoIP/RTP)
+$CHUNK_SAMPLES = 320;        // 40 ms de áudio na saída a 8 kHz
 
 if (!file_exists($INPUT_FILE)) {
     die("Erro: Arquivo de entrada $INPUT_FILE não encontrado.\n");
@@ -75,17 +72,7 @@ while (!feof($fp) && is_resource($process)) {
     $data = fread($fp, $readSize);
     if (empty($data)) break;
 
-    // Converte Stereo para Mono antes do resample
-    $samples = unpack('s*', $data);
-    $monoData = '';
-    for ($i = 1; $i <= count($samples); $i += 2) {
-        if (isset($samples[$i+1])) {
-            $avg = (int)(($samples[$i] + $samples[$i+1]) / 2);
-            $monoData .= pack('s', $avg);
-        } else {
-            $monoData .= pack('s', $samples[$i]);
-        }
-    }
+    $monoData = stereoToMono($data);
 
     // Resampling
     $resampled = $resampler->process($monoData);

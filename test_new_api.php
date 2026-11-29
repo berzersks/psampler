@@ -1,11 +1,8 @@
 <?php
 
-// Tenta carregar a extensão
 if (!extension_loaded('psampler')) {
-    $extPath = realpath(__DIR__ . '/.libs/psampler.so');
-    if (file_exists($extPath)) {
-        dl($extPath);
-    }
+    fwrite(STDERR, "Carregue a extensão com php -d extension=./modules/psampler.so test_new_api.php\n");
+    exit(1);
 }
 
 try {
@@ -35,5 +32,6 @@ try {
 
     echo "Teste concluído.\n";
 } catch (Throwable $e) {
-    echo "Erro: " . $e->getMessage() . "\n";
+    fwrite(STDERR, "Erro: " . $e->getMessage() . "\n");
+    exit(1);
 }

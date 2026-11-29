@@ -177,9 +177,9 @@ compatibilidade. As medições de linguagem usam extensão dinâmica GCC
 `-march=native` e intrinsics não foram usados. A comparação de arquitetura
 antiga/separada/unificada usa GCC `-O2` igualmente para as três extensões.
 `unified-core.c` mede C puro sem Zend; `unified-benchmark.php` mede a chamada
-real `$analyzer->analyze($pcm)` incluindo criação do array PHP. Um único
-runner reproduz as builds e medições:
-[`run-unified-bench.sh`](../bench/run-unified-bench.sh).
+real `$analyzer->analyze($pcm)` incluindo criação do array PHP. Para reproduzir
+as medições deste relatório, use o [runner histórico](../bench/run-unified-bench.sh)
+a partir do checkout `0451f55`, que contém a implementação e o Go usados aqui.
 
 ## 7. Custo adicional e segunda passagem (Zend, `-O2`)
 

@@ -1,10 +1,12 @@
 # Validação da ponte Swoole incorporada
 
-Implementação preparada para o próximo build. Nesta etapa não foram executados
-PHPTs, cenários integrados, benchmark, link ou recompilação do PHP. As verificações
-estáticas efetuadas estão no relatório final. A versão pública não mudou.
+O PHP que fornece `Swoole\Buffer` com a ABI de leitura v1 deve carregar a
+psampler com a ponte habilitada para executar os testes de integração.
+O [relatório acústico](../validation/acoustic-fix/REPORT.md) registra uma execução
+da suíte integrada em PHP 8.5 ZTS. Os comandos abaixo servem para repetir a
+validação no binário atual.
 
-## Arquivos desta integração
+## Arquivos e verificações iniciais da ponte
 
 Criados em produção: `swoole_bridge.c`, `swoole_bridge.h` e
 `swoole_buffer_c_api.h` (header público copiado do patch do produtor).
@@ -48,16 +50,14 @@ Verificações estáticas concluídas nesta etapa:
 ## Depois de compilar o novo PHP
 
 Os comandos abaixo partem da raiz da psampler. Ajuste o caminho do executável
-se o build não for copiado para `./php`. Não execute `buildspc.sh` como parte
-desta revisão: ele altera a árvore do pcg729 e recompila o PHP.
+se o build estiver em outro local.
 
 ```bash
 PHP_BIN="$PWD/php"
-PHP_SRC=/home/lotus/CLionProjects/pcg729/source/php-src
 "$PHP_BIN" --ri psampler
 "$PHP_BIN" -r '$b = new Swoole\Buffer(2048); var_dump(PHP_ZTS, ByteBuffer::supportsNativeBuffer($b));'
 TEST_PHP_EXECUTABLE="$PHP_BIN" REPORT_EXIT_STATUS=1 \
-  "$PHP_BIN" "$PHP_SRC/run-tests.php" -n tests
+  "$PHP_BIN" -n run-tests.php -n tests/*.phpt
 ```
 
 O estado deve ser `enabled (Swoole read ABI v1)` e o capability check deve ser
@@ -105,14 +105,12 @@ os símbolos precisam estar visíveis ao loader.
 Nenhuma execução concorrente por processos deve ser apresentada como prova
 de threads ZTS. Windows, 32 bits e toolchains não ELF permanecem pendentes.
 
-Para recusa de ABI sem alterar o repositório produtor, use a variante da fixture
-**já existente**, em um PHP sem Swoole real. O novo switch de configuração é
-`--enable-psampler-binary-test-swoole-abi`, junto de
-`--enable-psampler-binary-test`. Construa em uma cópia da fixture dentro deste
-repositório, preservando o include relativo do header, para manter a fixture
-normal disponível. A variante chama seu módulo `swoole`, tem a classe interna
-`Swoole\Buffer` de teste e não implementa sockets. Não a distribua nem a carregue
-junto do Swoole real. O único module_entry da fixture é reutilizado.
+Para verificar a recusa de ABI, use um PHP sem Swoole real. Repita o
+[build compartilhado da fixture](../tests/native_binary_provider/README.md#build-compartilhado-para-testes)
+em um novo diretório temporário e acrescente
+`--enable-psampler-binary-test-swoole-abi` ao `configure`.
+Essa variante fornece um módulo simulado chamado `swoole` com a classe de
+teste `Swoole\Buffer`. Carregue-a nos testes da matriz abaixo.
 
 ```bash
 bash tests/run-swoole-abi-matrix.sh \
@@ -139,9 +137,9 @@ $bytes = $receiver->recvfromInto($source, $peer, $timeout);
 if ($bytes !== false) $destination->appendBuffer($source);
 ```
 
-São datagramas sintéticos de 172 bytes: cabeçalho de 12 bytes e payload de
-160 bytes, incluindo NUL. Isso apenas fornece dados de entrada; não adiciona
-parser, codec nem DSP à extensão. Ambos os modos usam o mesmo emissor externo,
+São datagramas sintéticos de 172 bytes com cabeçalho de 12 bytes e payload de
+160 bytes, incluindo NUL. O benchmark mede a recepção e a cópia dos bytes.
+Ambos os modos usam o mesmo emissor externo,
 protocolo de batches, timeout, número de pacotes, destino e sequência esperada.
 O emissor é outro processo PHP, com streams UDP da biblioteca padrão; seu custo
 de gerar strings não entra no CPU do receptor. O relatório separa seu CPU,

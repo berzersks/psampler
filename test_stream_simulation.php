@@ -1,8 +1,8 @@
 <?php
 
-// Carrega a extensão
 if (!extension_loaded('psampler')) {
-    dl('./modules/psampler.so');
+    fwrite(STDERR, "Carregue a extensão com php -d extension=./modules/psampler.so test_stream_simulation.php\n");
+    exit(1);
 }
 
 // ============================================================================
@@ -156,7 +156,7 @@ function testStreamSimulation($inputFile, $targetRate, $targetChannels, $saveOut
     // Cria resamplers (um para cada canal se necessário)
     $resamplerLeft = new Resampler($srcRate, $targetRate);
     $resamplerRight = null;
-    if ($srcChannels == 2 && $targetChannels == 2) {
+    if ($srcChannels == 2) {
         $resamplerRight = new Resampler($srcRate, $targetRate);
     }
     
@@ -217,14 +217,10 @@ function testStreamSimulation($inputFile, $targetRate, $targetChannels, $saveOut
         
         $resampledRight = '';
         
-        // Processa canal direito se necessário
-        if ($srcChannels == 2 && $targetChannels == 2 && $resamplerRight) {
+        // Cada canal mantém seu próprio estado de reamostragem.
+        if ($resamplerRight !== null) {
             $rightPcm = $lpcmMono->encodeMono($rightChannel);
             $resampledRight = $resamplerRight->process($rightPcm);
-        } elseif ($targetChannels == 1 && $srcChannels == 2) {
-            // Mix down para mono: processa canal direito e faz média
-            $rightPcm = $lpcmMono->encodeMono($rightChannel);
-            $resampledRight = $resamplerLeft->process($rightPcm);
         }
         
         // Combina os canais resampleados

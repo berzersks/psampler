@@ -1,8 +1,8 @@
 <?php
 
-// Carrega a extensão
 if (!extension_loaded('psampler')) {
-    dl('./modules/psampler.so');
+    fwrite(STDERR, "Carregue a extensão com php -d extension=./modules/psampler.so test_lpcm.php\n");
+    exit(1);
 }
 
 echo "=== Teste da Classe LPCM ===\n\n";

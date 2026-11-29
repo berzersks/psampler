@@ -25,7 +25,8 @@ final class AcousticStreamAnalyzer {
 }
 ```
 
-Somente 8000/20 são aceitos inicialmente; outras configurações lançam ValueError.
+O construtor aceita 8000 Hz e quadros de 20 ms. Outras configurações lançam
+`ValueError`.
 O tamanho dos blocos é independente da duração dos frames. `push()` aceita vazio,
 blocos menores que uma amostra e fragmentações em bytes ímpares: guarda até 319
 bytes até completar um quadro. Uma amostra incompleta permanece pendente até o
@@ -68,9 +69,9 @@ ring_interrupted, ring_frequency_hz, ring_level_dbfs e ring_ac_rms_dbfs.
 `frame_signal` expõe a classificação candidata do último quadro, já calculada
 pelo DSP, antes do debounce. `signal` é a classificação estável; `speech_active`
 pode permanecer verdadeiro durante a confirmação de saída. Para medir atividade
-vocal efetiva, não conte o tempo entre speech.started/speech.ended como voz: use
-os quadros candidatos (e, conservadoramente, a classe estável) e uma política
-separada. Publicar esse campo não altera DSP, limiares ou eventos.
+vocal quadro a quadro, use `frame_signal`. Como `state()` expõe somente o
+último quadro processado, envie um quadro de 320 bytes por chamada se precisar
+observar cada classificação.
 
 Diagnósticos de ring refletem a última janela completa de 500 ms. Antes dela,
 níveis são −120 dBFS e frequência é zero. A classificação começa em silence.
@@ -94,7 +95,7 @@ repetir callbacks. O próximo push continua a análise normalmente.
 Referências a callbacks e temporários são enumeradas por get_gc, permitindo ciclos
 closure → analyzer → closure. O destrutor libera as referências e a fila nativa.
 O caminho de bailout limpa temporários e restaura o bloqueio antes de propagar o
-bailout do Zend. Esses caminhos ainda precisam de validação em PHP/ASan/ZTS.
+bailout do Zend.
 
 ## Núcleo incremental e reaproveitamento
 
@@ -109,23 +110,20 @@ alimenta também as 24 recorrências Goertzel de ring, com Hann de 4000 amostras
 O espectro acústico de oito frequências é calculado somente no **novo** quadro,
 pela mesma rotina de potências compartilhada com PCMAnalyzer.
 
-São guardados 50 quadros de **features e proporções espectrais**, não áudio. Uma
-janela deslizante de no máximo um segundo agrega essas features para as regras
+São guardados 50 quadros de features e proporções espectrais. Uma janela
+deslizante de no máximo um segundo agrega essas features para as regras
 existentes de classificação: RMS/variância, crossings, estabilidade, diferença,
 dominância, entropia e variabilidade espectral. As regras e seus limiares são
 compartilhados, mas a seleção espectral contínua difere da seleção esparsa sobre
 regiões completas do PCMAnalyzer. Não se promete igualdade entre classificação
 online e classificação final de uma gravação.
 
-PCMAnalyzer continua usando sua segmentação, seleção espectral, DP de pulsos e
-contrato originais. A refatoração mantém as expressões e ordem aritmética existentes.
-A equivalência numérica ainda precisa ser confirmada pelos testes anteriores.
-
-O ring reutiliza exatamente os bins 395..460 Hz em passos de 5 Hz, dez bins de
-fundo, Hann, RMS AC, mediana do fundo, proeminência ≥10 dB, nível ≥−48 dBFS e
-pureza ≥1,5 dB. O legado analyzeRingPcm da libspech foi lido como referência:
-retêm-se pulsos mínimos de duas janelas, cadência e proteção de bordas. Não foi
-copiado DSP para PHP e não há chamadas à libspech.
+Para verificar ring, o núcleo calcula bins de 395 a 460 Hz em passos de
+5 Hz e dez bins de fundo, com janela Hann. Guarda até 500 ms de PCM para
+refinar o pico entre os bins. A verificação espectral exige proeminência
+de pelo menos 10 dB, nível de pelo menos −48 dBFS e pureza de pelo menos
+1,5 dB em relação ao RMS AC. A duração do pulso incremental vem dos quadros
+de portadora de 20 ms. O `PCMAnalyzer` agrega pulsos na grade de 500 ms.
 
 A máquina temporal usa apenas o último pulso qualificado. Aceita períodos de
 4400..6600 ms, cobrindo toque de 1 s e silêncio de 4..5 s com tolerância.
@@ -153,44 +151,37 @@ push. Callbacks são referências explicitamente registradas pelo usuário: seu 
 não é limitado pela extensão. Todo estado acústico e callbacks pertencem à instância;
 não há acumuladores globais mutáveis, inclusive em PHP ZTS.
 
-## Limitações e validação pendente
+## Limitações
 
 - Voice_like é heurístico. Música, voz tonal, ruído colorido e clipping podem
   confundir classificação; não é ASR, VAD treinado ou detector de gravação.
 - A janela de features inclui até um segundo de contexto: mudanças e misturas
   podem retardar ou oscilar a classificação, mesmo com debounce.
-- Ring mede duração em frames de 20 ms e exige 750 ms coerentes e validação espectral de 500 ms. Pulsos curtos ou bordas
-  desalinhadas podem não qualificar; sinais misturados podem perder pureza.
+- Ring exige 750 ms de portadora coerente, observados no primeiro quadro que
+  alcança pelo menos 760 ms, e validação espectral de 500 ms. Pulsos curtos,
+  bordas desalinhadas e sinais misturados podem ficar abaixo dos limiares.
 - Timeout não cobre um pulso contínuo excessivamente longo enquanto continua
   qualificado como tom. ring.started indica tom compatível, não prova cadência.
 - Frequências próximas entram na banda tolerada; 425 Hz exatos não são requisito.
 - Cadência é evidência local entre pulsos, sem classificação de país ou operadora.
-- Só houve revisão de código, lint PHP, análise sintática Python e verificações de
-  diff. Nenhum build, teste nativo, ASan, stress em execução ou benchmark foi feito.
-  Compatibilidade numérica de PCMAnalyzer e comportamento em ZTS permanecem pendentes.
 
-## Testes manuais após compilar
+## Testes e validação
 
-Exemplo de compilação dinâmica, **não executado durante esta implementação**:
+Compile conforme as [instruções da extensão](../README.md#compilação) e use o
+PHP CLI correspondente ao build.
 
 ```sh
-phpize
-./configure --enable-psampler
-make -j2
-```
-
-Use o PHP correspondente ao phpize, com a extensão recém-compilada:
-
-```sh
-php -d extension="$PWD/modules/psampler.so" tests/acoustic_stream_suite.php
-php /caminho/php-src/run-tests.php -p /caminho/php \
-  -d extension="$PWD/modules/psampler.so" \
-  tests/acoustic_stream.phpt tests/pcm_analyzer.phpt tests/ring_evidence.phpt
+PHP_BIN="$(php-config --php-binary)"
+TEST_PHP_EXECUTABLE="$PHP_BIN" REPORT_EXIT_STATUS=1 \
+  "$PHP_BIN" -n run-tests.php -n -d extension="$PWD/modules/psampler.so" \
+  tests/acoustic_stream.phpt tests/acoustic_duration.phpt \
+  tests/acoustic_offgrid.phpt tests/pcm_analyzer.phpt tests/ring_evidence.phpt
 ```
 
 Para o PHP estático já recompilado com psampler, omita `-d extension=...`.
-Execute também os demais PHPTs existentes para cobrir APIs preservadas; eles podem
-ter requisitos próprios (por exemplo Swoole), distintos desta suíte autônoma.
+Veja os resultados de testes, sanitizers e build ZTS no
+[relatório da validação acústica](../validation/acoustic-fix/REPORT.md)
+e os casos de alinhamento em [rec2 e postal](acoustic-rec2.md).
 
 A suíte nova gera silêncio, tom, cadência, jitter, interrupção por outro tom,
 ruído, amplitudes, clipping, mistura de ruído e frequências próximas. Repete cada
@@ -198,8 +189,8 @@ caso em blocos de 10/20/30/40/60 ms e fragmentos ímpares/irregulares, comparand
 eventos e estado integralmente. Cobre callbacks múltiplos, ordem, duplicatas,
 reset, instâncias, buffers incompletos, tipos inválidos, exceções, reentrância,
 GC de ciclos, estabilidade de memória e diagnósticos compartilhados com PCMAnalyzer.
-Os testes de fala direta e após ring usam speech.pcm, fala articulada TTS de
-laboratório, seguida de silêncio. Não usam os fixtures antigos de senoides como voz.
+Os casos de fala direta e após ring usam `speech.pcm`, fala articulada TTS de
+laboratório seguida de silêncio.
 
 O fixture foi gerado com eSpeak NG instalado localmente, voz pt-br e o texto:
 “Olá. Esta é uma mensagem de laboratório para testar atividade de voz.
@@ -212,6 +203,6 @@ python3 tests/generate-acoustic-speech.py
 python3 tests/generate-acoustic-speech.py /caminho/fala-laboratorio.wav
 ```
 
-TTS é um teste de laboratório reproduzível, não validação de fala humana real.
-Avaliação com corpus humano consentido e rotulado, métricas de falsos positivos,
-latência e perdas com ruído/telefonia continua necessária antes de produção.
+Os casos com fala gravada usam os [WAV externos](../tests/acoustic-fixtures/recordings.md).
+As medições de latência e as taxas de erro dependem do corpus e das condições
+do áudio.

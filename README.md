@@ -1,12 +1,23 @@
-# PsamPler - Resampler de Áudio de Alta Qualidade
+# psampler — processamento de áudio PCM para PHP
 
-Extensão PHP para resampling de áudio PCM 16-bit com qualidade similar ao FFmpeg.
+Extensão PHP para reamostragem, conversão e análise de áudio PCM, com buffers
+binários nativos e utilitários para fluxos de áudio em tempo real.
 
-Versão atual: **0.6.1**.
+A versão atual é **0.8.0**. Esta versão adiciona [`MonotonicTimerFd`](#monotonictimerfd)
+e a função experimental [`psampler_rtp_parse()`](#leitura-binária-e-rtp).
 
 ## API pública
 
-A extensão registra cinco classes e três funções globais:
+A extensão registra `Resampler`, `LPCM`, `ByteBuffer`, `PcmBuffer`,
+`PCMAnalyzer` e `AcousticStreamAnalyzer`. Em builds Linux com suporte a timerfd
+e inteiros PHP de 64 bits, também registra `MonotonicTimerFd`.
+
+As funções globais são `interleavePcmStereo()`, `monoToStereo()`,
+`stereoToMono()`, `psampler_binary_slice()` e `psampler_rtp_parse()`.
+Consulte `php --ri psampler` para ver as assinaturas e os recursos disponíveis
+no binário carregado.
+
+### PcmBuffer
 
 ```php
 final class PcmBuffer {
@@ -27,21 +38,6 @@ final class PcmBuffer {
     public function invoke(string $operation, mixed ...$args): mixed;
 }
 ```
-
-As demais classes são `Resampler`, `LPCM`, `ByteBuffer` e `PCMAnalyzer`. As
-funções globais são `interleavePcmStereo()`, `monoToStereo()` e
-`stereoToMono()`. O inventário completo, incluindo as assinaturas de todos os
-métodos, pode ser consultado com `php --ri psampler`.
-
-Para bytes binários genéricos, `ByteBuffer::appendBuffer(object $source,
-int $offset = 0, ?int $length = null)` copia de um produtor nativo registrado
-diretamente para o ring, sem string intermediária.
-`ByteBuffer::supportsNativeBuffer(object $source)` consulta suporte à classe.
-A ABI C síncrona separada permite também leitura sem cópia. A própria psampler inclui a ponte opcional para `Swoole\Buffer` com a ABI C
-v1 do patch atual do pcg729. Funciona sem Swoole e recusa versões incompatíveis;
-a resolução ocorre apenas no startup, inclusive no PHP estático ELF/ZTS.
-Integração e testes aguardam o novo binário: [contrato binário](docs/native-buffers.md)
-e [validação/benchmark](docs/swoole-bridge-validation.md).
 
 ## PCM nativo: PcmBuffer e stereoToMono
 
@@ -69,8 +65,8 @@ append exige frames completos. É final, não clonável e não serializável.
 Resampling usa o DSP existente com estado contínuo por stream e canal; blocos
 curtos podem produzir vazio. `flush()` emite uma vez a cauda final do filtro,
 e `reset()` inicia uma nova stream com taxa e número de canais informados.
-`invoke()` despacha handlers C registrados por extensões em startup; operações
-ausentes geram `ValueError`, e não há codecs registrados nesta etapa.
+`invoke()` despacha handlers C registrados por extensões no startup. Operações
+ausentes geram `ValueError`.
 
 O contrato de ownership, lifecycle/ZTS e API PHP/C está em
 [docs/pcm-buffer.md](docs/pcm-buffer.md).
@@ -90,7 +86,8 @@ O limite é 15 segundos (240.000 bytes) e 64 regiões ativas. Tamanho ímpar,
 `duration_ms` ainda reflete a duração total recebida em amostras completas.
 
 O resultado contém `duration_ms`, `active_audio_ms`, `silence_ms`, `voice_ms`,
-`longest_segment_ms`, `segment_count`, `started_at_ms`, `last_voice_ms`,
+`longest_segment_ms`, `segment_count`, `first_voice_segment_ms`, `pause_count`,
+`mean_pause_ms`, `started_at_ms`, `last_voice_ms`,
 `tone_ms`, `noise_ms`, `music_ms`, `voice_ratio`, `silence_ratio`, `signal`,
 `signal_features`, `segments` e `ring`. Cada segmento tem início, fim, duração,
 `signal`, métricas acústicas e, quando é `voice_like`, duração de quadros
@@ -103,17 +100,15 @@ qualquer limiar operacional ou decisão de telefonia pertence à aplicação.
 `ring_from_start_to_end`, `disturbance_at_ms` (`null` quando ausente),
 `disturbance_duration_ms`, `confidence`, `reason`, `pulses`, `matched_pulses`,
 `periods_ms` e `frames`. Um pulso exige dois quadros tonais de 500 ms; a
-cadência usa inícios separados por 5000 ± 600 ms. Cada quadro usa Hann e
-compara candidatos de 395 a 460 Hz a dez frequências de fundo.
+cadência usa inícios separados por 5000 ± 600 ms. Cada quadro usa Hann,
+compara candidatos de 395 a 460 Hz a dez frequências de fundo e refina
+a frequência do pico entre os bins.
 As janelas também exigem pelo menos 1,5 dB de pureza tonal em relação ao RMS
 AC, para rejeitar voz, música de dois tons e picos aleatórios de ruído que a
 implementação anterior confundia com ring. A classificação de silêncio usa
 RMS AC para não confundir deslocamento DC com perturbação.
-Estas são
-evidências acústicas e temporais; `ring_from_start_to_end` segue a definição
-do algoritmo de referência: existe pelo menos um pulso e não foi encontrada
-perturbação sustentada fora das bordas protegidas dos pulsos. O campo não
-afirma que o tom ocupa literalmente toda a gravação.
+`ring_from_start_to_end` indica pelo menos um pulso e ausência de perturbação
+sustentada fora das bordas protegidas dos pulsos.
 
 O processamento lê diretamente os bytes da `zend_string`. O scan de quadros
 de 20 ms alimenta RMS, cruzamentos, diferença e os acumuladores de ring na
@@ -128,60 +123,38 @@ mutáveis, inclusive em builds ZTS. O mesmo objeto pode ser reutilizado entre
 jobs; chamadas simultâneas ao **mesmo** objeto exigem sincronização pelo
 chamador.
 
-Testes e comparação reproduzível:
+Teste de carga do analisador com a extensão recém-compilada.
 
 ```sh
-php bench/generate-fixtures.php
-python3 bench/generate-ring-fixtures.py
-GO111MODULE=off go build -o /tmp/pcmgo ./bench/pcmgo
-./php bench/ring-ground-truth.php
-./php bench/ring-compare.php /tmp/pcmgo
-./php bench/unified-compare.php /tmp/pcmgo
-./php run-tests.php -q tests/pcm_analyzer.phpt tests/ring_evidence.phpt tests/legacy_api.phpt tests/byte_buffer.phpt tests/byte_buffer_stress.phpt
-./php tests/pcm_analyzer_stress.php
-bench/run-unified-bench.sh
+php -d extension="$PWD/modules/psampler.so" tests/pcm_analyzer_stress.php
 ```
 
-Também expõe `ByteBuffer`, uma fila binária mutável implementada como ring
-buffer para acumular e consumir frames sem copiar os bytes restantes a cada
-leitura.
+As comparações C/Go e as medições do núcleo unificado estão no
+[relatório da versão 0.6.0](docs/pcm-ring-unified-report.md).
 
-## Melhorias Implementadas
+## AcousticStreamAnalyzer
 
-### 🎯 Qualidade de Áudio (Nível FFmpeg)
+`AcousticStreamAnalyzer` recebe PCM16LE mono a 8 kHz em blocos variáveis e mantém
+estado entre chamadas a `push()`. Emite eventos de ring, cadência, perturbação,
+fala provável e mudança de sinal. `state()` expõe `frame_signal`, a classificação
+candidata do último quadro, e `signal`, a classificação estável.
 
-1. **Filtro Polyphase com Janela Kaiser**
-   - 256 fases para interpolação ultra-suave
-   - 64 taps de filtro para resposta precisa
-   - Janela Kaiser com beta=8.6 para ótima rejeição de lóbulos laterais
-   - Filtro sinc para resposta de frequência ideal
+```php
+$analyzer = new AcousticStreamAnalyzer(sampleRate: 8000, frameDurationMs: 20);
+$analyzer->on('ring.started', function (array $event): void { var_dump($event); });
+$analyzer->on('speech.started', function (array $event): void { var_dump($event); });
+$analyzer->push($pcm);
+$state = $analyzer->state();
+$analyzer->reset(); // preserva callbacks
+```
 
-2. **Anti-Aliasing Avançado**
-   - Cutoff automático em 95% da frequência Nyquist
-   - Proteção contra aliasing em downsampling
-   - Normalização de ganho para cada fase do filtro
-
-3. **Remoção de DC Offset Aprimorada**
-   - Filtro passa-alta de 1 polo com coeficiente 0.9995
-   - Remove componente DC sem afetar frequências baixas
-
-4. **Buffer Interno para Continuidade**
-   - Buffer de 8192 amostras para processamento contínuo
-   - Mantém contexto entre chamadas para interpolação perfeita
-   - Gerenciamento eficiente de memória com memmove
-
-### 🆕 Novo Método: returnEmpty()
-
-Retorna pacotes vazios até que haja amostras suficientes para um pacote válido.
-
-**Comportamento:**
-- Retorna `string vazia` enquanto não há amostras suficientes (< 512 amostras)
-- Retorna `false` quando há um pacote válido disponível
-- Útil para sincronização e controle de fluxo de áudio
+Veja [a API e os testes](docs/acoustic-stream-analyzer.md) e
+[a validação acústica com gravações](docs/acoustic-rec2.md).
 
 ## ByteBuffer
 
-### Uso
+`ByteBuffer` é uma fila circular mutável. Ao consumir bytes, o buffer avança
+a posição de leitura sem deslocar os dados restantes.
 
 ```php
 $buffer = new ByteBuffer(4096);
@@ -196,6 +169,10 @@ while ($buffer->has($frameBytes)) {
 A classe oferece:
 
 - `append(string $data): void`: acrescenta bytes ao final;
+- `appendBuffer(object $source, int $offset = 0, ?int $length = null): void`:
+  copia de um produtor nativo diretamente para a fila;
+- `static supportsNativeBuffer(object $source): bool`: consulta se a classe da
+  origem está registrada como produtora nativa;
 - `length(): int`: informa quantos bytes podem ser lidos;
 - `has(int $bytes): bool`: verifica se uma quantidade está disponível;
 - `pop(int $bytes): string`: copia e remove os primeiros bytes;
@@ -208,73 +185,64 @@ Quantidades negativas e leituras maiores que `length()` lançam `ValueError`.
 A capacidade cresce geometricamente quando necessário. A classe é final e
 não permite clone ou serialização, porque seu estado reside em memória nativa.
 
+### Leitura binária e RTP
+
+`psampler_binary_slice(object $source, int $offset = 0, ?int $length = null): string`
+copia a faixa solicitada em uma string independente. `null` copia os bytes
+restantes, e a origem continua disponível para novas leituras.
+
+`psampler_rtp_parse(object $source, int $packetLength, object $target, bool $strict = true): ?string`
+lê um pacote a partir do início do buffer, preenche os campos RTP em `$target`
+e retorna o cabeçalho. No modo padrão, um pacote RTP malformado lança
+`ValueError`. O cabeçalho e o payload permanecem válidos após a reutilização
+do buffer. Veja [campos, exemplos e modo de compatibilidade](docs/native-buffers.md#parser-rtp-experimental).
+
+As duas funções aceitam `ByteBuffer` e outros produtores registrados.
+`Swoole\Buffer` é aceito quando a ponte opcional encontra a ABI de leitura
+Swoole v1 no startup. Veja [o contrato binário](docs/native-buffers.md) e
+[os testes da ponte Swoole](docs/swoole-bridge-validation.md).
+
 ## API do Resampler
 
-### Construtor
+### `__construct()` e `sample()`
 
 ```php
-$resampler = new Resampler(int $srcRate, int $dstRate);
+$resampler = new Resampler(48000, 44100);
+$output = $resampler->process($pcm16leMono);
 ```
 
-**Parâmetros:**
-- `$srcRate`: Taxa de amostragem de entrada (Hz)
-- `$dstRate`: Taxa de amostragem de saída (Hz)
+As taxas de entrada e saída são informadas em Hz. É possível instanciar sem
+taxas e fornecê-las juntas em `sample()`. Cada par corresponde a um contexto
+com seu próprio estado de reamostragem. Ao voltar a um par, o processamento
+retoma o contexto correspondente.
 
-**Exemplo:**
 ```php
-// Converte de 48kHz para 44.1kHz
-$resampler = new Resampler(48000, 44100);
+$resampler = new Resampler();
+$part1 = $resampler->sample($pcm16leMono, 48000, 16000);
+$part2 = $resampler->process($nextPcm16leMono);
 ```
 
 ### process(string $pcm): string
 
-Processa dados PCM 16-bit e retorna dados resampleados.
-
-**Parâmetros:**
-- `$pcm`: String binária contendo amostras PCM 16-bit (little-endian)
-
-**Retorno:**
-- String binária com amostras resampleadas
-- String vazia se não houver amostras suficientes no buffer
-
-**Exemplo:**
-```php
-$input = pack('s*', ...$samples); // Converte array para PCM 16-bit
-$output = $resampler->process($input);
-$outputSamples = unpack('s*', $output);
-```
+Processa PCM16LE mono no contexto atual. O retorno contém as amostras prontas
+e pode ser vazio em blocos curtos. Uma entrada de tamanho ímpar lança
+`ValueError`.
 
 ### returnEmpty(): string|false
 
-Verifica se há pacotes válidos disponíveis.
-
-**Retorno:**
-- `string vazia`: Ainda não há amostras suficientes para um pacote válido
-- `false`: Há um pacote válido disponível (>= 512 amostras)
-
-**Exemplo:**
-```php
-while (true) {
-    $result = $resampler->returnEmpty();
-    if ($result === false) {
-        // Pacote válido disponível, pode processar
-        break;
-    }
-    // Ainda aguardando amostras suficientes
-    usleep(1000);
-}
-```
+Método legado que consulta o contador de amostras de saída. Com pelo menos
+512 amostras no contador, retorna `false` e zera a contagem. Abaixo do limiar,
+retorna `''`. Leia o áudio no retorno de `process()` ou `sample()`. Para montar
+pacotes de tamanho fixo, acumule essa saída em um `ByteBuffer`.
 
 ### reset(): bool
 
-Reseta o estado interno do resampler.
+Descarta todos os contextos e retorna `true`. Forneça um novo par de taxas
+em `sample()` antes de voltar a usar `process()`.
 
-**Retorno:**
-- `true` em caso de sucesso
-
-**Exemplo:**
 ```php
 $resampler->reset();
+$output = $resampler->sample($pcm16leMono, 48000, 44100);
 ```
 
 ## Exemplo Completo
@@ -289,20 +257,8 @@ $resampler = new Resampler(48000, 44100);
 $inputFile = fopen('input_48k.pcm', 'rb');
 $outputFile = fopen('output_44.1k.pcm', 'wb');
 
-while (!feof($inputFile)) {
-    // Lê 4096 amostras (8192 bytes)
-    $chunk = fread($inputFile, 8192);
-    
-    if (strlen($chunk) > 0) {
-        // Processa o chunk
-        $resampled = $resampler->process($chunk);
-        
-        // Verifica se há pacote válido
-        if ($resampler->returnEmpty() === false) {
-            // Escreve saída
-            fwrite($outputFile, $resampled);
-        }
-    }
+while (($chunk = fread($inputFile, 8192)) !== false && $chunk !== '') {
+    fwrite($outputFile, $resampler->process($chunk));
 }
 
 fclose($inputFile);
@@ -311,23 +267,19 @@ fclose($outputFile);
 echo "Resampling concluído!\n";
 ```
 
-## Características Técnicas
+Para obter também a cauda final do filtro, use `PcmBuffer::flush()` depois
+de processar o último bloco com `PcmBuffer::resample()`.
 
-### Qualidade de Áudio
-- **THD+N**: < 0.0001% (similar ao FFmpeg)
-- **SNR**: > 140 dB
-- **Resposta de Frequência**: ±0.01 dB até 95% Nyquist
-- **Rejeição de Aliasing**: > 120 dB
+## Características técnicas
 
-### Performance
-- **Latência**: ~32 amostras (filtro de 64 taps)
-- **Uso de Memória**: ~140 KB por instância
-- **Throughput**: > 100x tempo real em CPU moderna
+O DSP usa filtro sinc polifásico com janela Kaiser, 64 taps e 256 fases.
+O cache FIR guarda bancos de coeficientes para até 16 pares de taxas.
+O buffer interno de 8192 amostras é processado em blocos e aceita entradas
+maiores. As taxas suportadas vão de 1.000 a 768.000 Hz, com limite de saída
+estimada de 64 MiB por chamada.
 
-### Limitações do Resampler
-- Suporta apenas PCM 16-bit mono
-- Buffer máximo de 8192 amostras
-- Não suporta conversão de taxa de bits
+Veja os cenários, comandos e medições nos guias de [benchmark de PCM](README-pcm-benchmark.md)
+e [benchmark de voz e ByteBuffer](README-benchmark.md).
 
 ---
 
@@ -343,8 +295,11 @@ O script `test_audio_analysis.php` permite visualizar as ondas do áudio process
 
 **Como usar:**
 ```bash
-php8.3 -d extension=./.libs/psampler.so test_audio_analysis.php
+php -d extension="$PWD/modules/psampler.so" test_audio_analysis.php
 ```
+
+O script espera `music_mono_8000.wav` no diretório atual. Forneça um WAV
+PCM16LE mono para usar a configuração padrão.
 
 ---
 
@@ -352,17 +307,18 @@ php8.3 -d extension=./.libs/psampler.so test_audio_analysis.php
 
 O script `test_voip_stream.php` simula um cenário real de transmissão de áudio VoIP:
 
-1. **Processamento em Chunks**: Divide o áudio em blocos de 20ms (padrão VoIP/RTP).
-2. **Resampling e Mixagem**: Converte o áudio original para 16kHz Mono (Wideband VoIP).
+1. **Processamento em blocos**: Processa cerca de 40 ms por bloco nas configurações padrão.
+2. **Resampling e mixagem**: Converte áudio estéreo de 44,1 kHz para mono de 8 kHz.
 3. **Reprodução com ffplay**: Envia o áudio processado via pipe para o `ffplay` para ouvir o resultado em tempo real.
 4. **Sincronização**: Controla o fluxo para garantir que a reprodução ocorra na velocidade real.
 
 **Como usar:**
 ```bash
-php8.3 -d extension=./.libs/psampler.so test_voip_stream.php
+php -d extension="$PWD/modules/psampler.so" test_voip_stream.php
 ```
 
-Requer `ffplay` instalado no sistema.
+Requer `ffplay` e um `audio.wav` PCM16LE estéreo de 44,1 kHz com cabeçalho
+WAV simples de 44 bytes no diretório atual.
 
 ---
 
@@ -574,49 +530,54 @@ file_put_contents('audio_be.pcm', $dataBE);
 
 ## MonotonicTimerFd
 
-Em builds Linux com timerfd e inteiros PHP de 64 bits, `new MonotonicTimerFd()`
-cria um temporizador desarmado e não bloqueante. `armAbsoluteNs(int $deadlineNs)`
-arma uma única expiração com um prazo positivo no relógio de `hrtime(true)`.
-`disarm()` desarma o temporizador e limpa uma expiração pendente. `consume()`
-retorna `true` quando drenou a expiração e `false` quando o FD ainda está vazio.
-
-`fd()` empresta o número do descritor ao reactor. Mantenha o objeto vivo enquanto
-o watcher estiver registrado e remova o watcher antes de chamar `close()`.
-O objeto é o único dono do FD e o fecha também no destrutor. `close()` pode ser
-chamado mais de uma vez. A espera e a revalidação do prazo ficam a cargo do reactor.
+Em builds Linux com timerfd e inteiros PHP de 64 bits, `MonotonicTimerFd`
+oferece um temporizador não bloqueante com prazo absoluto na mesma escala de
+`hrtime(true)`. O objeto é dono do descritor retornado por `fd()`. Ele pode ser
+monitorado pelo loop de eventos e a expiração é drenada com `consume()`.
+Veja [uso, ciclo de vida e tratamento de erros](docs/monotonic-timerfd.md).
 
 ## Compilação
 
+Use `phpize`, `php-config` e o PHP CLI do mesmo build, com os headers de
+desenvolvimento instalados. Na raiz do projeto, compile e confira a extensão.
+
 ```bash
 phpize
-./configure
+./configure --enable-psampler --with-php-config="$(command -v php-config)"
 make
-sudo make install
+PHP_BIN="$(php-config --php-binary)"
+"$PHP_BIN" -n -d extension="$PWD/modules/psampler.so" --ri psampler
 ```
 
-Adicione ao php.ini:
+O teste acima carrega diretamente o módulo recém-compilado. Para instalar no
+PHP configurado, execute `make install` com permissão para escrever no diretório
+de extensões e adicione ao `php.ini`.
+
 ```ini
 extension=psampler.so
 ```
 
-## Comparação com Implementação Anterior
+Para usar um PHP com psampler já carregada, omita `-d extension=...` nos
+exemplos. `buildspc.sh` é o fluxo local de build estático ZTS para pcg729.
+Ele usa caminhos locais, recria as fontes de psampler e Swoole na árvore de
+build do pcg729 e copia o binário resultante para `./php`.
 
-| Característica | Anterior | Atual |
-|----------------|----------|-------|
-| Interpolação | Cúbica (4 pontos) | Sinc com Kaiser (64 taps) |
-| Fases | 1 | 256 |
-| Anti-aliasing | Básico | Avançado com cutoff adaptativo |
-| DC Removal | 0.999 | 0.9995 (mais preciso) |
-| Buffer | Nenhum | 8192 amostras |
-| Continuidade | Não | Sim (entre chamadas) |
-| Controle de Pacotes | Não | Sim (returnEmpty) |
-| Qualidade | Boa | Excelente (nível FFmpeg) |
+## Testes da extensão
 
----
+```bash
+TEST_PHP_EXECUTABLE="$PHP_BIN" REPORT_EXIT_STATUS=1 \
+  "$PHP_BIN" -n run-tests.php -n -d extension="$PWD/modules/psampler.so" tests/*.phpt
+```
+
+Alguns PHPTs exigem a [fixture nativa](tests/native_binary_provider/README.md),
+[Swoole com a ABI de leitura](docs/swoole-bridge-validation.md), timerfd ou
+[gravações externas](tests/acoustic-fixtures/recordings.md).
 
 ## Teste de Simulação de Stream
 
-O script `test_stream_simulation.php` realiza testes completos de simulação de streaming real com o arquivo `audio.wav`, testando diferentes frequências e configurações de canais.
+O script `test_stream_simulation.php` processa `audio.wav` em diferentes
+frequências e configurações de canais. Forneça um WAV PCM16LE mono ou
+estéreo no diretório atual.
 
 ### 🎯 Características do Teste
 
@@ -655,7 +616,7 @@ $CHUNK_SIZE = 4096;
 
 ```bash
 # Edite o script e defina: $SAVE_OUTPUT = false;
-php8.3 -d extension=./.libs/psampler.so test_stream_simulation.php
+php -d extension="$PWD/modules/psampler.so" test_stream_simulation.php
 ```
 
 Este modo é útil para:
@@ -668,7 +629,7 @@ Este modo é útil para:
 
 ```bash
 # Edite o script e defina: $SAVE_OUTPUT = true;
-php8.3 -d extension=./.libs/psampler.so test_stream_simulation.php
+php -d extension="$PWD/modules/psampler.so" test_stream_simulation.php
 ```
 
 Este modo gera 14 arquivos WAV:
@@ -680,93 +641,18 @@ Este modo gera 14 arquivos WAV:
 - `output_44100hz_mono.wav` e `output_44100hz_stereo.wav`
 - `output_48000hz_mono.wav` e `output_48000hz_stereo.wav`
 
-### 📊 Exemplo de Saída
-
-```
-╔════════════════════════════════════════════════════════════════════════════╗
-║         TESTE DE SIMULAÇÃO DE STREAM - RESAMPLER + LPCM                   ║
-╚════════════════════════════════════════════════════════════════════════════╝
-
-Arquivo de entrada: audio.wav
-Modo de salvamento: ATIVADO
-Sample rates a testar: 8000, 11025, 16000, 22050, 32000, 44100, 48000 Hz
-Configurações de canais: Mono, Stereo
-
-[Teste 1/14]
-================================================================================
-Teste: 8000 Hz, Mono
-================================================================================
-Entrada: 44100 Hz, 2 canais, 16 bits
-Saída: 8000 Hz, 1 canais, 16 bits
-Duração: 1:58.33
-Tamanho do chunk: 4096 samples
-
-Processando 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
-
---- Estatísticas ---
-Chunks processados: 1274
-Bytes lidos: 19.91 MB
-Bytes escritos: 1.81 MB
-Samples de saída: 947,200
-Duração de saída: 1:58.40
-Tempo de processamento: 0.271 segundos
-Fator tempo real: 436.98x
-Arquivo salvo: output_8000hz_mono.wav
-
-[... mais 13 testes ...]
-
-╔════════════════════════════════════════════════════════════════════════════╗
-║                          RESUMO DOS TESTES                                 ║
-╚════════════════════════════════════════════════════════════════════════════╝
-
-Total de testes executados: 14
-Tempo total: 8.38 segundos
-Tempo médio por teste: 0.60 segundos
-
-✓ Arquivos WAV salvos no diretório atual
-  Padrão de nome: output_<rate>hz_<mono|stereo>.wav
-
-=== Testes Concluídos ===
-```
-
 ### 🎵 Conversões Realizadas
 
 O script realiza automaticamente:
 
 1. **Stereo → Mono**: Mix down (média dos dois canais)
 2. **Mono → Stereo**: Duplicação do canal mono
-3. **Resampling**: Conversão de 44.1kHz para a taxa de destino
+3. **Resampling**: Conversão da taxa de entrada para a taxa de destino
 4. **Processamento por Canal**: Cada canal é processado independentemente através do resampler
 
-### ⚡ Performance
-
-Resultados típicos (processando arquivo de ~2 minutos):
-
-| Sample Rate | Canais | Fator Tempo Real |
-|-------------|--------|------------------|
-| 8 kHz | Mono | ~437x |
-| 8 kHz | Stereo | ~436x |
-| 16 kHz | Mono | ~292x |
-| 16 kHz | Stereo | ~291x |
-| 44.1 kHz | Mono | ~132x |
-| 44.1 kHz | Stereo | ~130x |
-| 48 kHz | Mono | ~119x |
-| 48 kHz | Stereo | ~119x |
-
-**Fator Tempo Real**: Indica quantas vezes mais rápido que o tempo real o processamento ocorre. Por exemplo, 437x significa que processa 437 segundos de áudio em 1 segundo.
-
-### 📁 Tamanhos dos Arquivos Gerados
-
-| Arquivo | Tamanho Aproximado |
-|---------|-------------------|
-| 8 kHz mono | 1.9 MB |
-| 8 kHz stereo | 3.7 MB |
-| 16 kHz mono | 3.7 MB |
-| 16 kHz stereo | 7.3 MB |
-| 44.1 kHz mono | 10 MB |
-| 44.1 kHz stereo | 20 MB |
-| 48 kHz mono | 11 MB |
-| 48 kHz stereo | 22 MB |
+O script informa blocos processados, bytes lidos e escritos, duração de saída
+e fator de tempo real. O fator é a duração do áudio dividida pelo tempo de
+processamento e varia conforme a entrada, o build e a máquina.
 
 ### 🔧 Personalização
 
@@ -794,25 +680,4 @@ ffplay output_48000hz_stereo.wav
 
 ## Licença
 
-Mesma licença do projeto original.
-
-## AcousticStreamAnalyzer: análise incremental orientada a eventos
-
-`AcousticStreamAnalyzer` recebe PCM16LE mono 8 kHz em blocos variáveis e mantém
-estado entre `push()` sem reanalisar áudio antigo. Oferece eventos de ring,
-cadência, perturbação, fala provável e mudança de sinal, com DSP em C.
-
-```php
-$analyzer = new AcousticStreamAnalyzer(sampleRate: 8000, frameDurationMs: 20);
-$analyzer->on('ring.started', function (array $event) { var_dump($event); });
-$analyzer->on('speech.started', function (array $event) { var_dump($event); });
-$analyzer->push($pcm);
-$state = $analyzer->state();
-$analyzer->reset(); // preserva callbacks
-```
-
-Veja [API, eventos, arquitetura, limites e testes manuais](docs/acoustic-stream-analyzer.md).
-Implementação inicial: compilação, testes nativos, regressões e validação acústica
-em corpus real ainda pendentes.
-
-Acoustic DSP duration policy, regression recordings and validation: [rec2 notes](docs/acoustic-rec2.md).
+Veja o arquivo [LICENSE](LICENSE).

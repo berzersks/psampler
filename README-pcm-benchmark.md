@@ -7,10 +7,9 @@ baseline histórico de string/ByteBuffer/Go best. Este benchmark não os utiliza
 
 ## Build e execução
 
-PHP CLI 8.1+ com as extensões psampler deste checkout e Swoole. O scheduler usa
-`Swoole\Coroutine`, canais e uma barreira comum de início. Go usa somente a
-biblioteca padrão, sem cgo ou SpeexDSP; o relatório CPU usa getrusage no Linux.
-Os contadores/tamanhos pressupõem um processo de 64 bits.
+Use PHP CLI de 64 bits com psampler deste checkout e Swoole. O scheduler usa
+`Swoole\Coroutine`, canais e uma barreira comum de início. Go usa a biblioteca
+padrão, e o relatório de CPU usa `getrusage` no Linux.
 
 Para uma extensão dinâmica, com `phpize`, `php-config` e `php` da mesma versão:
 
@@ -18,13 +17,14 @@ Para uma extensão dinâmica, com `phpize`, `php-config` e `php` da mesma versã
 phpize
 ./configure --enable-psampler --with-php-config="$(command -v php-config)"
 make -j4
-php -n -d extension="$PWD/modules/psampler.so" pcm_benchmark.php --help
+PHP_BIN="$(php-config --php-binary)"
+"$PHP_BIN" -n -d extension="$PWD/modules/psampler.so" --ri psampler
+"$PHP_BIN" -n -d extension="$PWD/modules/psampler.so" pcm_benchmark.php --help
 ```
 
-Se a extensão já estiver carregada no CLI, use `php pcm_benchmark.php`.
-Binários estáticos antigos precisam ser recompilados: o executável `./php`
-existente pode não conter a nova API. Não é necessário substituir esse binário
-para testar um build dinâmico separado.
+Para medir, use um CLI com as duas extensões carregadas. Se usar um binário
+estático local, confira sua versão e a presença de `PcmBuffer` com
+`./php --ri psampler`. Veja [como compilar e testar a extensão](README.md#compilação).
 
 ```sh
 go build -o pcm_benchmark_go pcm_benchmark.go

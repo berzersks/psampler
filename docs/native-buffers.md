@@ -1,17 +1,17 @@
 # Buffers binários nativos — ABI v1
 
 A própria extensão psampler inclui uma ponte opcional para `Swoole\Buffer`.
-A ABI binária v1 e o registry existentes continuam sendo o caminho de leitura.
-Não há módulo de produção adicional. Esta integração foi revisada estaticamente;
-os PHPTs integrados e o benchmark aguardam o novo binário.
+A ABI binária v1 e seu registro de produtores são o caminho comum de leitura
+para `ByteBuffer::appendBuffer()`, `psampler_binary_slice()` e
+`psampler_rtp_parse()`. Veja o [guia da ponte Swoole](swoole-bridge-validation.md).
 
 ## Escopo e API PHP
 
 `ByteBuffer` continua sendo a única implementação de fila circular genérica.
 A reserva geométrica, a normalização no crescimento e o avanço sem deslocar
-bytes continuam no mesmo código. `append(string)` e `appendBuffer()` usam a
-mesma escrita circular. Não há conversão para PCM, parser RTP ou DSP novos.
-`PcmBuffer`, `psampler_native.h` e a ABI PCM v1 permanecem intactos.
+bytes usam a mesma escrita circular em `append(string)` e `appendBuffer()`.
+A [ABI de PCM](pcm-buffer.md) usa um registro separado para as operações
+sobre `PcmBuffer`.
 
 ### Extração direta de uma faixa
 
@@ -37,9 +37,57 @@ A operação utiliza `psampler_binary_with_view()` sem alterar as ABIs C. Nenhum
 ponteiro escapa; exceções e bailout de alocação liberam o empréstimo e a referência
 da origem pelo caminho existente. Não há callbacks PHP nem suspensão no leitor.
 
-Para RTP, o consumidor pode extrair os 12 bytes fixos, consultar o comprimento da
-extensão e extrair cabeçalho/payload em faixas independentes. O consumidor continua
-responsável pelos limites e pelo formato RTP. A função não é um parser de mídia.
+### Parser RTP experimental
+
+```php
+function psampler_rtp_parse(
+    object $source,
+    int $packetLength,
+    object $target,
+    bool $strict = true
+): ?string;
+```
+
+Disponível a partir da psampler 0.8.0. Lê os primeiros `$packetLength` bytes
+de um produtor registrado, inclusive quando o pacote ocupa dois spans no
+buffer circular. Um comprimento negativo ou maior que os bytes disponíveis
+gera `ValueError` em qualquer modo.
+
+Em um pacote válido, a função devolve o cabeçalho, incluindo a lista de
+CSRC e o bloco de extensão, quando presentes. Preenche os campos inteiros
+`version`, `padding`, `extension`, `cc`, `marker`, `payloadType`,
+`sequence`, `timestamp` e `ssrc` de `$target`, além da string
+`payloadRaw`. Use `stdClass` ou um objeto que aceite escrita nesses campos.
+`rawPacket` é reservado ao retorno de compatibilidade.
+
+- No modo padrão, a função exige RTP versão 2, valida os limites do
+  cabeçalho e do padding, remove o padding de `payloadRaw` e lança
+  `ValueError` para pacotes malformados antes de escrever em `$target`.
+- Com `strict: false`, aceita outras versões e preserva o padding no payload.
+  Para cabeçalhos truncados com pelo menos 12 bytes, retorna `null`, preenche
+  os campos fixos, deixa `payloadRaw` vazio e copia o pacote em `rawPacket`.
+  Para menos de 12 bytes, retorna `null`, preserva os campos fixos e escreve
+  strings vazias em `payloadRaw` e `rawPacket`.
+
+Cabeçalho, payload e `rawPacket` possuem seus próprios bytes. A função
+libera a leitura emprestada antes de escrever no objeto alvo, de modo que
+um hook de propriedade pode reutilizar a origem. Uma exceção do alvo
+propaga ao chamador e pode deixar campos anteriores já preenchidos.
+
+```php
+$packet = pack('CCnNN', 0x80, 0x00, 42, 160, 1) . "a\0b";
+$source = new ByteBuffer();
+$source->append($packet);
+$target = new stdClass();
+$header = psampler_rtp_parse($source, strlen($packet), $target);
+$source->clear();
+
+echo $target->sequence, PHP_EOL; // 42
+echo strlen($header), PHP_EOL;  // 12
+echo bin2hex($target->payloadRaw), PHP_EOL; // 610062
+```
+
+### Cópia entre buffers
 
 ```php
 final class ByteBuffer {
@@ -186,6 +234,7 @@ Isso pressupõe callbacks de liberação conformes ao contrato.
 | `append(string)` | Cópia existente da string para o ring |
 | `peek()` / `pop()` | Cópia existente para a string de retorno PHP |
 | `psampler_binary_slice()` | Copia somente a faixa solicitada para uma string independente; nenhuma cópia intermediária do pacote |
+| `psampler_rtp_parse()` | Copia cabeçalho e payload em strings próprias ou o pacote bruto no retorno de compatibilidade |
 | `discard()` / `clear()` | Nenhuma cópia do payload |
 
 O caminho nativo não chama `toString()`, não cria string PHP intermediária,
@@ -339,12 +388,10 @@ nem payload compartilhados entre workers. Isso não autoriza compartilhar um
 objeto entre threads. Concorrência ZTS com objetos independentes ainda precisa
 de validação em runtime.
 
-## Testes preparados, ainda não executados nesta etapa
+## Testes da ABI e da ponte Swoole
 
-Os testes anteriores de ByteBuffer, registry, PCM e DSP permanecem aplicáveis.
-Foram promovidos os dois testes Swoole antes chamados `_future` e removida a
-exigência de módulo separado. Testes positivos usam objetos reais e exigem
-Swoole compatível; o status de suporte é uma asserção, não motivo de SKIP.
+Os testes de UDP e de ciclo de vida com o produtor real exigem Swoole com a
+ABI de leitura v1. A variante de emulação cobre a detecção de ABI no startup.
 
 | PHPT | Cobertura |
 | --- | --- |
@@ -364,21 +411,12 @@ mesmo module_entry e o nome de módulo `swoole` para simular exclusivamente os
 contratos de startup. Nunca carregar essa variante com Swoole real. O modo
 normal da fixture, usado nos testes reais, continua dependendo da psampler.
 
-Veja [validação e benchmark](swoole-bridge-validation.md) para comandos,
-matriz de build, medições e limitações. Nenhum PHPT integrado ou benchmark foi
-executado nesta etapa; não há resultado de desempenho nem alegação de ganho.
+Veja [validação e benchmark](swoole-bridge-validation.md) para os comandos e a
+matriz de integração.
 
-### PHP signature and validation of range extraction
-
-`psampler.stub.php` records the PHP signature; the runtime arginfo remains in
-`psampler.c`. `tests/binary_slice_signature.phpt` checks required arguments,
-parameter names, defaults and return type, including statically linked ZTS PHP.
-The extension version remains 0.6.1: this additive PHP function does not change
-the public C ABI v1.
-
-Run `binary_slice*.phpt` with the real Swoole bridge and the test-only native
-producer to cover wrapped spans, invalid metadata, guards and allocation
-bailout. Also run `binary_slice.phpt` without Swoole. A missing fixture is a
-skip, not evidence of successful execution. The lifecycle tests discard caught
-exceptions before asserting destruction, because their traces retain the source;
-a constructed Swoole Buffer is reused with `clear()`.
+`binary_slice_signature.phpt` verifica nomes de parâmetros, argumentos
+obrigatórios, valores padrão e retorno. Os demais `binary_slice*.phpt`
+cobrem faixas em dois spans, validação, guards e bailout de alocação,
+com a fixture C ou Swoole onde indicado. `rtp_parse.phpt` usa `ByteBuffer`
+para verificar leitura do cabeçalho e do payload, limites e liberação do
+empréstimo antes de executar hooks do objeto alvo.

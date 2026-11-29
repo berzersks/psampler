@@ -12,6 +12,39 @@ carregada antes da fixture para resolver os símbolos. Em builds estáticos,
 inclua a fixture como extensão separada e respeite a dependência declarada.
 Não é um módulo para instalar em produção. Configuração Windows não fornecida.
 
+## Build compartilhado para testes
+
+Depois de [compilar a psampler](../../README.md#compilação), rode a partir da
+raiz do checkout com o mesmo `phpize` e `php-config`.
+
+```sh
+PSAMPLER_ROOT="$PWD"
+PHP_BIN="$(php-config --php-binary)"
+FIXTURE_ROOT="$(mktemp -d)"
+FIXTURE_DIR="$FIXTURE_ROOT/tests/native_binary_provider"
+mkdir -p "$FIXTURE_DIR/include/ext/psampler"
+cp tests/native_binary_provider/config.m4 tests/native_binary_provider/*.c \
+  tests/native_binary_provider/*.inc "$FIXTURE_DIR/"
+cp swoole_buffer_c_api.h "$FIXTURE_ROOT/"
+cp psampler_binary.h psampler_native.h "$FIXTURE_DIR/include/ext/psampler/"
+
+(
+    cd "$FIXTURE_DIR"
+    phpize
+    CPPFLAGS="-I$FIXTURE_DIR/include" ./configure --enable-psampler-binary-test \
+      --with-php-config="$(command -v php-config)"
+    make
+)
+
+TEST_PHP_EXECUTABLE="$PHP_BIN" REPORT_EXIT_STATUS=1 \
+  "$PHP_BIN" -n run-tests.php -n \
+  -d extension="$PSAMPLER_ROOT/modules/psampler.so" \
+  -d extension="$FIXTURE_DIR/modules/psampler_binary_test.so" \
+  tests/binary_provider_read.phpt tests/pcm_buffer_native_lifecycle.phpt
+```
+
+## Contrato da fixture
+
 `PsamplerBinaryTestBuffer` guarda uma alocação nativa contígua copiada da string
 de seed recebida pelo construtor. Reconstruir o objeto permite reutilizá-lo e
 mudar o modo. Não contém uma segunda implementação de ring buffer. O modo
@@ -60,7 +93,7 @@ Os PHPTs `binary_provider_{read,validation,guards}.phpt` exigem a fixture via
 `--EXTENSIONS--`. Os testes de guards/lifecycle Swoole usam a ponte incorporada
 na psampler e objetos reais da ABI C v1. Não há módulo adicional de produção.
 Execute separadamente o cenário sem Swoole; ele usa SKIPIF quando Swoole está
-carregado. Os novos testes ainda não foram executados nesta etapa.
+carregado.
 
 A opção alternativa `--enable-psampler-binary-test-swoole-abi` reutiliza o único
 module_entry da fixture como módulo `swoole`, sem dependência de startup da

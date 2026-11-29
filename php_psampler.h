@@ -6,10 +6,9 @@
  *
  * VISAO GERAL
  * -----------
- * Esta extensao expoe ao userland PHP cinco classes, tres funcoes PCM e
- * psampler_binary_slice(object, int=0, ?int=null): string para leitura binaria.
- * As operacoes de audio usam PCM de 16 bits (signed,
- * little-endian no fluxo intercalado de saida):
+ * A extensao expoe seis classes PHP, mais MonotonicTimerFd quando disponivel.
+ * Oferece tres funcoes PCM e duas funcoes de leitura binaria.
+ * O DSP trabalha com PCM signed 16-bit little-endian.
  *
  *   1) class Resampler  -> reamostragem de alta qualidade (filtro polyphase
  *                          sinc + janela Kaiser, remocao de DC offset e soft
@@ -30,32 +29,44 @@
  *   5) class PcmBuffer -> PCM16LE contiguo nativo, metadados, DSP mutavel
  *                         e despacho de operacoes nativas via handle opaco.
  *
- *   6) function interleavePcmStereo(string $leftPcm, string $rightPcm): string|false
+ *   6) class AcousticStreamAnalyzer -> analise incremental de PCM16LE mono
+ *                                      8 kHz com eventos e estado por quadro.
+ *
+ *   7) class MonotonicTimerFd -> timer de prazo absoluto em Linux com timerfd
+ *                                e inteiros PHP de 64 bits.
+ *
+ *   8) function interleavePcmStereo(string $leftPcm, string $rightPcm): string|false
  *                       -> intercala dois canais PCM 16-bit (L e R) em um
  *                          unico stream estereo intercalado.
  *
- *   7) function monoToStereo(string $pcmData): string
+ *   9) function monoToStereo(string $pcmData): string
  *                       -> duplica cada amostra PCM 16-bit mono nos canais
  *                          esquerdo e direito de um stream estereo.
  *
- *   8) function stereoToMono(string $pcmData): string
+ *   10) function stereoToMono(string $pcmData): string
  *                       -> media L/R com acumulador int32_t e divisao por 2
  *                          truncada em direcao a zero.
+ *
+ *   11) psampler_binary_slice() -> copia uma faixa de um produtor nativo.
+ *   12) psampler_rtp_parse() -> le cabecalho e payload RTP (experimental).
+ *
+ *   Contratos: docs/acoustic-stream-analyzer.md, docs/native-buffers.md e
+ *              docs/monotonic-timerfd.md.
  *
  * --------------------------------------------------------------------------
  * API: class Resampler
  * --------------------------------------------------------------------------
- *   __construct(?int $srcRate = null, ?int $dstRate = null)
+ *   __construct([int $srcRate, int $dstRate])
  *       Cria o resampler. As taxas podem ser informadas aqui ou depois em
  *       sample(). Internamente mantem uma lista encadeada de contextos, um
  *       por par (srcRate, dstRate), permitindo trocar de taxa sem perder o
  *       estado dos demais.
  *
- *   reset(): void
- *       Reseta o estado interno (buffers, posicao fracionaria, DC offset)
- *       sem destruir os contextos.
+ *   reset(): bool
+ *       Descarta todos os contextos e retorna true. Informe um par de taxas
+ *       em sample() para iniciar um novo contexto.
  *
- *   sample(string $pcm, ?int $srcRate = null, ?int $dstRate = null): string
+ *   sample(string $pcm [, int $srcRate, int $dstRate]): string
  *       Reamostra o bloco PCM informado. Se as taxas forem passadas, troca/
  *       cria o contexto correspondente. Trabalha em streaming: acumula
  *       amostras em buffer interno, aplica o filtro polyphase e devolve
@@ -162,8 +173,8 @@
  *   - Gerenciamento de memoria via emalloc/efree (pool do Zend) para os
  *     contextos/buffers; o adapter Resampler produz zend_string e o adapter
  *     PcmBuffer produz storage nativo com posse transferida ao objeto.
- *   - Resampler e streaming mono; PcmBuffer usa contexto novo por canal em
- *     cada resample(), alimenta blocos de ate 8192 samples sem flush da cauda.
+ *   - Resampler e streaming mono. PcmBuffer mantem estado DSP por canal
+ *     entre blocos e flush() emite a cauda final uma vez por stream.
  *
  * --------------------------------------------------------------------------
  * BUILD

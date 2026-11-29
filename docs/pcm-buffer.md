@@ -207,26 +207,18 @@ extras são rejeitados pelo parser Zend desta API v1.
 
 Nenhum codec ou operação artificial está registrado nesta implementação.
 
-## Validação pendente
+## Testes
 
-Os seis PHPTs novos foram **escritos, não executados**:
-`stereo_to_mono.phpt`, `pcm_buffer.phpt`, `pcm_buffer_errors.phpt`,
-`pcm_buffer_transforms.phpt`, `pcm_buffer_resample.phpt` e
-`pcm_buffer_invoke.phpt`. Os testes incluem comparação do novo adapter com a
-API legada, bounds/frames, identidade das transformações, dados binários,
-growth, rejeição de clone/serialização e ausência/parsing de operações.
+Use o [runner PHPT](../README.md#testes-da-extensão) com
+`tests/pcm_buffer*.phpt`, `tests/pcm_stream_lifecycle.phpt` e
+`tests/stereo_to_mono.phpt`. Os testes cobrem o formato PCM, a comparação com
+o resampler legado, continuidade entre blocos, `flush()`, `reset()` e a
+identidade das transformações.
 
-Integração real do registry (handler com sucesso, exceções, argumentos de
-codec, referências de retorno e dependência/load/unload) fica para a primeira
-extensão consumidora. Não foi criado handler artificial de produção.
+A [fixture C](../tests/native_binary_provider/README.md) registra
+`psampler.test.lifecycle` para verificar chamadas aos handlers, exceções,
+reentrada e limpeza em falhas. Carregue-a depois de psampler para incluir
+esses testes.
 
-**REQUIRES LOCAL BUILD VALIDATION**: compilar/linkar os novos sources nos
-modos estático/dinâmico, confirmar instalação/exportação do header/símbolos,
-compatibilidade dos macros Zend/arginfo e flags com o PHP alvo, executar PHPTs
-e validar a integração/lifecycle ZTS com um consumidor nativo real. Windows
-e plataformas 32-bit/big-endian exigem validação local própria.
-
-A revisão feita aqui foi exclusivamente estática. Nenhum build, teste,
-benchmark, PHP, Go, perf ou sanitizer foi executado. Os benchmarks baseline
-existentes e os resultados históricos foram preservados. A versão permanece
-0.6.0; nenhum commit foi criado.
+Veja a [validação da stream PCM](pcm-stream-release-report.md) e os
+[benchmarks de PHP, C e Go](../README-pcm-benchmark.md).

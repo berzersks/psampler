@@ -1,8 +1,8 @@
 <?php
 
-// Carrega a extensão
 if (!extension_loaded('psampler')) {
-    dl('./modules/psampler.so');
+    fwrite(STDERR, "Carregue a extensão com php -d extension=./modules/psampler.so test_audio_analysis.php\n");
+    exit(1);
 }
 
 // Configurações
@@ -11,7 +11,7 @@ $TEST_SAMPLE_RATE = 22050; // Taxa de saída para teste
 $CHUNK_SIZE = 4096;
 $THRESHOLD_CLIPPING = 32000; // Threshold para detectar clipping
 $THRESHOLD_HIGH_FREQ = 12000; // Valor equilibrado para detecção de chiado
-$MAX_DURATION_SECONDS = 120; // Processar apenas os primeiros 5 segundos para o teste inicial
+$MAX_DURATION_SECONDS = 120; // Limite de áudio a processar
 
 echo "╔════════════════════════════════════════════════════════════════════════════╗\n";
 echo "║         ANÁLISE DE QUALIDADE DE ÁUDIO - DETECÇÃO DE CHIADOS               ║\n";

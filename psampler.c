@@ -1083,7 +1083,7 @@ PHP_MINFO_FUNCTION(psampler)
     php_info_print_table_header(2, "psampler support", "enabled");
     php_info_print_table_row(2, "Version", PHP_PSAMPLER_VERSION);
     php_info_print_table_row(2, "Description",
-        "Reamostragem, manipulacao PCM e evidencias acusticas/ring PCM16");
+        "Reamostragem, analise PCM, buffers binarios, RTP e timer monotonico opcional");
     php_info_print_table_row(2, "Author", "psampler");
     php_info_print_table_row(2, "PCM native API", "v1; startup registry, PCM16LE borrowed access");
     php_info_print_table_row(2, "Binary native API", "v1; synchronous borrowed spans, optional providers");
@@ -1099,7 +1099,7 @@ PHP_MINFO_FUNCTION(psampler)
         "disarm(): void, consume(): bool, close(): void");
 #endif
     php_info_print_table_row(2, "Resampler",
-        "__construct(?int srcRate, ?int dstRate), reset(): void, "
+        "__construct(?int srcRate, ?int dstRate), reset(): bool, "
         "sample(string pcm, ?int srcRate, ?int dstRate): string, "
         "process(string pcm): string, returnEmpty(): string|false");
     php_info_print_table_row(2, "LPCM",
