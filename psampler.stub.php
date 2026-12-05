@@ -30,3 +30,39 @@ final class MonotonicTimerFd
     public function close(): void {}
 }
 #endif
+
+/**
+ * @not-serializable
+ * @no-dynamic-properties
+ */
+final class AcousticFingerprintDatabase
+{
+    public function __construct(array $options = []) {}
+    public function add(string $id, string $pcm, array $metadata = []): void {}
+    public function seal(): void {}
+    public function save(string $path): void {}
+    public static function load(string $path): AcousticFingerprintDatabase {}
+    public function count(): int {}
+    public function stats(): array {}
+}
+
+/**
+ * @not-serializable
+ * @no-dynamic-properties
+ */
+final class AcousticFingerprintDetector
+{
+    public function __construct(
+        AcousticFingerprintDatabase $database,
+        int $sampleRate = 8000,
+        int $frameDurationMs = 20,
+        array $options = []
+    ) {}
+    public function push(string $pcm): ?array {}
+    public function pushBuffer(PcmBuffer $pcm): ?array {}
+    public function markAnswered(): void {}
+    public function discontinuity(): void {}
+    public function state(): array {}
+    public function metrics(): array {}
+    public function reset(): void {}
+}

@@ -23,6 +23,7 @@
 #endif
 
 #include "acoustic_stream_zend.inc"
+#include "acoustic_fingerprint_zend.inc"
 
 static zend_class_entry *psampler_ce;
 static zend_class_entry *lpcm_ce;
@@ -1058,6 +1059,7 @@ PHP_MINIT_FUNCTION(psampler)
     pcm_analyzer_ce = zend_register_internal_class(&ce);
     pcm_analyzer_ce->create_object = pcm_analyzer_create;
     acoustic_register();
+    fp_register();
 #ifdef PSAMPLER_MONOTONIC_TIMERFD
     psampler_register_monotonic_timerfd_class();
 #endif
@@ -1123,6 +1125,14 @@ PHP_MINFO_FUNCTION(psampler)
         "__construct(int sampleRate=8000, int frameDurationMs=20), "
         "on(string event, callable callback): AcousticStreamAnalyzer, "
         "push(string pcm): void, state(): array, reset(): void");
+    php_info_print_table_row(2, "AcousticFingerprintDatabase",
+        "__construct(array options=[]), add(string id, string pcm, array metadata=[]): void, "
+        "seal(): void, save(string path): void, load(string path): AcousticFingerprintDatabase, "
+        "count(): int, stats(): array");
+    php_info_print_table_row(2, "AcousticFingerprintDetector",
+        "__construct(AcousticFingerprintDatabase database, int sampleRate=8000, int frameDurationMs=20, array options=[]), "
+        "push(string pcm): ?array, pushBuffer(PcmBuffer pcm): ?array, markAnswered(): void, "
+        "discontinuity(): void, state(): array, metrics(): array, reset(): void");
     php_info_print_table_row(2, "PCMAnalyzer",
         "__construct(int sampleRate=8000, int frameDurationMs=20), analyze(string pcm): array");
     php_info_print_table_end();

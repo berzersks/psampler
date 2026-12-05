@@ -3,6 +3,7 @@
 #endif
 
 #include "php.h"
+#include "binary_buffer.h"
 #include "byte_buffer.h"
 #define PSAMPLER_BINARY_BUILD
 #include "psampler_binary.h"
@@ -121,9 +122,7 @@ static void byte_buffer_free(zend_object *object)
 }
 
 /*
- * Copies the readable bytes into a new allocation before releasing the old
- * one. If the Zend allocator aborts the request, the existing buffer remains
- * valid and will still be released by the object destructor.
+ * Replace storage only after allocation succeeds and Zend has no pending OOM.
  */
 static zend_bool byte_buffer_reserve(
     byte_buffer_object *buffer,
@@ -133,6 +132,10 @@ static zend_bool byte_buffer_reserve(
     size_t required;
     size_t new_capacity;
     unsigned char *new_data;
+
+    if (UNEXPECTED(psampler_delayed_oom_pending())) {
+        return 0;
+    }
 
     if (additional == 0) {
         return 1;
@@ -163,6 +166,13 @@ static zend_bool byte_buffer_reserve(
     }
 
     new_data = emalloc(new_capacity);
+    /* Zend can return memory while deferring the memory_limit error. */
+    if (UNEXPECTED(psampler_delayed_oom_pending())) {
+        if (new_data != NULL) {
+            efree(new_data);
+        }
+        return 0;
+    }
 
     if (buffer->length != 0) {
         size_t first_part = buffer->capacity - buffer->read_pos;
@@ -382,7 +392,8 @@ PHP_METHOD(ByteBuffer, append)
     }
 
     if (!byte_buffer_reserve(buffer, data_length)) {
-        RETURN_THROWS();
+        /* The VM also handles a pending OOM without an exception here. */
+        return;
     }
 
     byte_buffer_write(buffer, (const unsigned char *) ZSTR_VAL(data), data_length);

@@ -180,6 +180,13 @@ PSAMPLER_BINARY_API zend_result psampler_binary_with_view(zval *source,
     OBJ_RELEASE(object);
     if (result != SUCCESS || EG(exception)) {
         if (!EG(exception)) {
+#ifdef ZEND_HAS_OOM
+            /* Deliver the allocator error after releasing the borrowed view. */
+            if (psampler_delayed_oom_pending()) {
+                zend_handle_delayed_oom();
+                return FAILURE;
+            }
+#endif
             zend_throw_error(NULL, "Native binary reader failed without an exception");
         }
         return FAILURE;

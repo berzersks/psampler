@@ -35,9 +35,9 @@ if test "$PHP_PSAMPLER" != "no"; then
   dnl Runtime ZEND_MOD_OPTIONAL orders MINIT without a mandatory link dependency.
   dnl PHP_ADD_EXTENSION_DEP would reject static psampler + shared Swoole.
   if test "$ext_shared" = "yes"; then
-    PHP_NEW_EXTENSION(psampler, psampler.c byte_buffer.c binary_buffer.c swoole_bridge.c pcm_core.c pcm_buffer.c pcm_analyzer.c monotonic_timerfd.c, $ext_shared, , [-fno-math-errno])
+    PHP_NEW_EXTENSION(psampler, psampler.c byte_buffer.c binary_buffer.c swoole_bridge.c pcm_core.c pcm_buffer.c pcm_analyzer.c monotonic_timerfd.c acoustic_fingerprint.c acoustic_fingerprint_spectrum.c fingerprint_database.c, $ext_shared, , [-fno-math-errno])
   else
-    PHP_NEW_EXTENSION(psampler, psampler.c byte_buffer.c binary_buffer.c swoole_bridge.c pcm_core.c pcm_buffer.c monotonic_timerfd.c, $ext_shared, , [-fno-math-errno])
+    PHP_NEW_EXTENSION(psampler, psampler.c byte_buffer.c binary_buffer.c swoole_bridge.c pcm_core.c pcm_buffer.c monotonic_timerfd.c acoustic_fingerprint.c acoustic_fingerprint_spectrum.c fingerprint_database.c, $ext_shared, , [-fno-math-errno])
     PHP_ADD_SOURCES([$ext_dir], [pcm_analyzer.c], [-O3 -fno-fast-math])
   fi
   PHP_INSTALL_HEADERS([ext/psampler], [psampler_native.h psampler_binary.h])

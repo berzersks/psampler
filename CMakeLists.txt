@@ -28,5 +28,11 @@ add_executable(psampler
         pcm_analyzer.c
         acoustic_stream.h
         acoustic_stream_zend.inc
+        acoustic_fingerprint.c
+        acoustic_fingerprint.h
+        acoustic_fingerprint_spectrum.c
+        fingerprint_database.c
+        fingerprint_database.h
+        acoustic_fingerprint_zend.inc
         pcm_analyzer.h
         README.md)

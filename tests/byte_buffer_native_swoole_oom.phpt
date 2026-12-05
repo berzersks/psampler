@@ -25,6 +25,11 @@ function refs($object) {
     check(preg_match('/refcount\((\d+)\)/', $dump, $match) === 1);
     return (int) $match[1];
 }
+function appendWithFrameProbe(ByteBuffer $dst, object &$source, ?WeakReference &$frame): void {
+    $probe = new stdClass();
+    $frame = WeakReference::create($probe);
+    $dst->appendBuffer($source);
+}
 $source = new Swoole\Buffer(2048);
 check(ByteBuffer::supportsNativeBuffer($source));
 Swoole\Coroutine\run(function () use ($source) {
@@ -44,13 +49,16 @@ $tail = str_repeat('k', strlen($chunk) - 3) . "\0z\xff";
 // Free this FIRST in shutdown, before buffering refcounts or copying chunks.
 $reserve = str_repeat('r', 256 * 1024);
 $continued = false;
+$frame = null;
 register_shutdown_function(function () use (&$source, $dst, $size, $chunk, $tail,
-    &$continued, &$reserve, &$sourceRefs) {
+    &$continued, &$reserve, &$sourceRefs, &$frame) {
     $reserve = null;
     check(!$continued && $dst->capacity() === $size && $dst->length() === $size);
-    // The interrupted appendBuffer VM frame still owns its source argument.
-    // Both native pins must be gone; the by-reference capture adds no owner.
-    check(refs($source) === $sourceRefs + 1);
+    // An immediate bailout can retain VM arguments. A deferred OOM unwinds
+    // them, which also releases the probe in the enclosing PHP frame.
+    check($frame instanceof WeakReference);
+    $expectedRefs = $sourceRefs + (int) ($frame->get() !== null);
+    check(refs($source) === $expectedRefs);
     check($source->getCapacity() === 2048 && $source->getLength() === 3);
     check($source->toString() === "a\0b");
     // Compare ALL bytes using bounded allocations, including the wrapped tail.
@@ -64,7 +72,7 @@ register_shutdown_function(function () use (&$source, $dst, $size, $chunk, $tail
     check($source->getLength() === 0 && $source->getCapacity() === 2048);
     $dst->clear(); $dst->appendBuffer($source);
     check($dst->length() === 0);
-    check(refs($source) === $sourceRefs + 1);
+    check(refs($source) === $expectedRefs);
     // The producer also blocks Fiber switches for the lifetime of a view.
     $fiber = new Fiber(fn() => 42);
     $fiber->start();
@@ -72,7 +80,7 @@ register_shutdown_function(function () use (&$source, $dst, $size, $chunk, $tail
     echo "Swoole append bailout cleanup OK\n";
 });
 $sourceRefs = refs($source);
-$dst->appendBuffer($source);
+appendWithFrameProbe($dst, $source, $frame);
 $continued = true;
 ?>
 --EXPECTF--

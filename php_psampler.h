@@ -6,7 +6,7 @@
  *
  * VISAO GERAL
  * -----------
- * A extensao expoe seis classes PHP, mais MonotonicTimerFd quando disponivel.
+ * A extensao expoe oito classes PHP, mais MonotonicTimerFd quando disponivel.
  * Oferece tres funcoes PCM e duas funcoes de leitura binaria.
  * O DSP trabalha com PCM signed 16-bit little-endian.
  *
@@ -50,8 +50,11 @@
  *   11) psampler_binary_slice() -> copia uma faixa de um produtor nativo.
  *   12) psampler_rtp_parse() -> le cabecalho e payload RTP (experimental).
  *
- *   Contratos: docs/acoustic-stream-analyzer.md, docs/native-buffers.md e
- *              docs/monotonic-timerfd.md.
+ *   AcousticFingerprintDatabase e AcousticFingerprintDetector reconhecem
+ *   assinaturas cadastradas de PCM16LE mono 8 kHz em streaming.
+ *
+ *   Contratos: docs/acoustic-stream-analyzer.md, docs/native-buffers.md,
+ *              docs/monotonic-timerfd.md e docs/acoustic-fingerprint.md.
  *
  * --------------------------------------------------------------------------
  * API: class Resampler

@@ -118,8 +118,21 @@ vgcore.*
 perf.data
 perf.data.old
 perf-flat.txt
-*.wav
-*.pcm
+
+# Local recordings, dataset archives, fingerprint databases and validation output.
+recordings/
+*.[Ww][Aa][Vv]
+*.[Pp][Cc][Mm]
+*.[Ss]16[Ll][Ee]
+*.mp3
+*.flac
+*.ogg
+*.opus
+*.m4a
+*.[Zz][Ii][Pp]
+*.[Pp][Ss][Dd][Bb]
+.psdb-*
+/validation/fingerprint-v1/
 
 # Executáveis gerados localmente
 /php

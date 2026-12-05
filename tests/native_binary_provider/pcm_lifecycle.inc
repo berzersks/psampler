@@ -53,8 +53,9 @@ static zend_result test_pcm_lifecycle(psampler_pcm_buffer *pcm,
     }
     if (zend_string_equals_literal(mode, "bailout")) zend_bailout();
     if (zend_string_equals_literal(mode, "oom")) {
-        /* Deterministic failure under the PHPT memory_limit, before assignment. */
-        ZVAL_STR(out, zend_string_alloc(64 * 1024 * 1024, 0));
+        /* Cross the PHPT's 16 MiB soft limit while leaving room below the
+         * default 32 MiB hard limit, which would bypass request cleanup. */
+        ZVAL_STR(out, zend_string_alloc(20 * 1024 * 1024, 0));
     }
     return SUCCESS;
 }

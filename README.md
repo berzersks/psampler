@@ -10,7 +10,9 @@ e a função experimental [`psampler_rtp_parse()`](#leitura-binária-e-rtp).
 
 A extensão registra `Resampler`, `LPCM`, `ByteBuffer`, `PcmBuffer`,
 `PCMAnalyzer` e `AcousticStreamAnalyzer`. Em builds Linux com suporte a timerfd
-e inteiros PHP de 64 bits, também registra `MonotonicTimerFd`.
+e inteiros PHP de 64 bits, também registra `MonotonicTimerFd`. A engine
+experimental desta árvore registra `AcousticFingerprintDatabase` e
+`AcousticFingerprintDetector`.
 
 As funções globais são `interleavePcmStereo()`, `monoToStereo()`,
 `stereoToMono()`, `psampler_binary_slice()` e `psampler_rtp_parse()`.
@@ -150,6 +152,26 @@ $analyzer->reset(); // preserva callbacks
 
 Veja [a API e os testes](docs/acoustic-stream-analyzer.md) e
 [a validação acústica com gravações](docs/acoustic-rec2.md).
+
+## Acoustic Fingerprint Engine V1
+
+Reconhecimento incremental de assinaturas cadastradas em PCM16LE mono a 8 kHz.
+O banco selado pode ser carregado uma vez por worker e compartilhado entre
+detectores independentes. A aplicação recebe evidência de correspondência e
+decide como utilizá-la.
+
+```php
+$database = AcousticFingerprintDatabase::load(__DIR__ . '/acoustic.psdb');
+$detector = new AcousticFingerprintDetector($database);
+$event = $detector->push($earlyMediaPcm);
+$detector->markAnswered();
+$event ??= $detector->pushBuffer($postAnswerPcmBuffer);
+```
+
+Use o [exemplo CLI](examples/acoustic-fingerprint.php) para cadastrar um
+recorte de um WAV e consultar outro WAV da mesma pasta. Passe `--help` para
+ver os argumentos. O banco é criado em memória e o resultado sai em JSON.
+Veja [cadastro, algoritmo, streaming, persistência e limites](docs/acoustic-fingerprint.md).
 
 ## ByteBuffer
 
