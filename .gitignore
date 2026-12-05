@@ -133,6 +133,7 @@ recordings/
 *.[Pp][Ss][Dd][Bb]
 .psdb-*
 /validation/fingerprint-v1/
+/validation/fingerprint-real/
 
 # Executáveis gerados localmente
 /php

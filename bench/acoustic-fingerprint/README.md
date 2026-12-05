@@ -1,6 +1,6 @@
 # Benchmark de fingerprint
 
-Execute com um CLI PHP que carregue a extensão V1, usando a mesma configuração
+Execute com um CLI PHP que carregue a extensão local, usando a mesma configuração
 de build em toda a comparação.
 
 ```bash
@@ -41,3 +41,43 @@ O controle de áudio desconhecido usa a semente `15137`. Ela compartilha no
 máximo 120 ms de bandas idênticas consecutivas com as referências da matriz.
 A semente anterior, `61277`, compartilhava 660 ms de PCM idêntico com uma
 referência no banco de 1.000 assinaturas.
+
+## Validação do dataset real
+
+A compilação copia as fontes para uma pasta de build local e gera um wrapper
+PHP que carrega somente a extensão compartilhada compilada ali. O script de
+build aceita um diretório de destino, `PHP_CONFIG`, `PHPIZE`, `CFLAGS` e
+`JOBS`. O padrão local usa PHP 8.5 e otimização para a CPU da máquina.
+
+```bash
+out="$PWD/validation/fingerprint-real"
+mkdir -p "$out"
+bench/acoustic-fingerprint/build-real.sh > "$out/build.log" 2>&1
+data=/home/lotus/Downloads/05-12-2026_10_21_17/recordings/2026/12
+cmake-build-debug/fingerprint-real/php bench/acoustic-fingerprint/validate-real-dataset.php \
+  --dataset="$data/dataset.jsonl" --labels="$data/labels-fingerprint-v1.jsonl" --output="$out"
+```
+
+A auditoria offline de cópias usa Python 3 com NumPy. Selecione o interpretador
+com `--python=/caminho/para/python3` ou `FP_PYTHON`. As sondas locais usam
+GDB, nm e strace. Os testes de codecs usam FFmpeg com libopus e a biblioteca
+compartilhada libbcg729. O compilador C precisa oferecer ASan e UBSan.
+O validador roda os PHPT em uma cópia temporária dos testes. Para cobrir toda
+a matriz opcional, forneça os mesmos módulos da ABI do PHP usado no build:
+
+- `FP_PHPT_MODULES` contém os caminhos de curl, Swoole com Buffer e
+  psampler_binary_test separados por dois-pontos.
+- `FP_PHPT_ABI` aponta ao fixture psampler_binary_test compilado em modo de
+  emulação da ABI. `FP_PHPT_UPSTREAM` aponta ao Swoole sem Buffer.
+  `FP_PHPT_CURL` contém o caminho de curl para esse processo.
+- `FP_PHPT_NO_BRIDGE` aponta ao build da mesma extensão configurado com
+  `--disable-psampler-swoole-bridge`. `PSAMPLER_REC2_8K` aponta à gravação
+  externa preparada conforme tests/acoustic-fixtures/recordings.md.
+
+O código de saída é 1 se faltar uma verificação obrigatória ou alguma meta
+falhar. `queries.jsonl` identifica as duas modalidades de consulta e os 41
+WAVs avulsos. `split.json` identifica as cópias entre partições, inclusive
+recortes registrados reproduzidos dentro de outra chamada. `benchmark.jsonl`
+separa capturas reais e trajetórias sintéticas. `robustness.jsonl` mantém as
+variantes ligadas à gravação original. O banco temporário e o PCM da sonda
+são removidos ao final.

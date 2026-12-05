@@ -1,4 +1,4 @@
-# Acoustic Fingerprint Engine V1
+# Acoustic Fingerprint Engine V2
 
 A engine reconhece trechos de assinaturas cadastradas de PCM16LE mono a 8 kHz.
 `classification` é um metadado do cadastro. O consumidor avalia o evento em
@@ -161,12 +161,19 @@ independentemente.
    Forme todas as combinações de dois picos ordenados em cada extremo.
    Cada código de 26 bits contém os quatro bins e a distância temporal.
    Há no máximo 9 códigos por distância e 27 por âncora.
+   Quando esse caminho não gera hashes, a V2 compara quatro bandas delimitadas
+   pelos bins 3, 11, 23, 46 e 109 (extremo superior exclusivo). Em cada banda,
+   guarda o máximo local à banda e a energia relativa ao espectro inteiro.
+   Exige um máximo acima de 7,5% do total e menos de 95% nos três bins
+   centrados no dominante. Cada par temporal com variação acumulada de pelo
+   menos dois níveis de energia pode gerar seis projeções de duas bandas.
+   A marca 3 nos dois bits superiores distingue os códigos alternativos.
 5. O cadastro exige ao menos 12 hashes distintos em posições espaçadas por
    40 ms, com pelo menos 500 ms de extensão e cobertura mínima de 40% nesse
    trecho. A busca da região informativa admite até 600 ms entre créditos e
    encerra a evidência acumulada ao atingir 4 s desde o primeiro crédito.
 6. `seal()` ordena os postings por hash, assinatura e posição de referência.
-   Um diretório de 65.536 prefixos altos aponta para subintervalos contíguos
+   Um diretório de 65.536 prefixos (1.048.576 a partir de 524.288 postings) aponta para subintervalos contíguos
    ordenados. Haverá busca binária local por hash. Ocorrências acima de 24
    posições ou distribuídas por mais de 12 assinaturas são comuns e excluídas
    de toda votação. As ocorrências ficam no arquivo para reproduzir a regra
@@ -200,8 +207,9 @@ O detector prefere maior score, mais créditos, mais créditos na posição
 exata e, em empate, a ordem de cadastro seguida pelo menor offset. Uma
 assinatura concorrente torna o resultado ambíguo quando tem crédito nos
 últimos cinco hops (100 ms), pelo menos 75% dos créditos e do intervalo do melhor
-candidato e score a até 0,10 abaixo dele. Essa regra vale também para IDs
-diferentes da mesma classe. Os alinhamentos concorrentes do mesmo ID
+candidato e score a até 0,10 abaixo dele. IDs diferentes com o mesmo metadado `group` explícito e não vazio e a mesma
+classificação competem apenas pela escolha da referência representativa.
+Sem grupo explícito, ou com grupos ou classes distintos, aplica-se a regra de ambiguidade. Os alinhamentos concorrentes do mesmo ID
 participam da escolha do melhor alinhamento. Em caso ambíguo, o processamento
 continua e o método retorna `null`. A pontuação é uma medida de evidência
 local experimental.
@@ -272,7 +280,7 @@ objeto Zend é armazenado em globais de sessão ou transferido entre threads.
 
 ## Formato PSDB v1
 
-A versão do formato e a versão do algoritmo começam em 1. Os campos numéricos
+O formato é 1 e o algoritmo é 2. Reconstrua bancos do algoritmo 1 a partir do PCM original. Os campos numéricos
 do disco são little-endian e não usam layouts C. O arquivo contém cabeçalho de
 64 bytes, referências em ordem de cadastro, postings ordenados e CRC-32 IEEE
 de quatro bytes sobre todo o conteúdo anterior.
@@ -313,7 +321,7 @@ da aplicação.
 
 ## Limites, custo e métricas
 
-| Recurso | Limite da V1 |
+| Recurso | Limite da V2 |
 | --- | ---: |
 | Arquivo | 40 MiB |
 | Assinaturas e postings brutos por banco | 4096 e 4.000.000 |
@@ -348,9 +356,9 @@ separadamente da votação. As pilhas não ficam retidas por sessão.
 `stats()` retorna `sealed`, `signatures`, `postings` (inclui os comuns),
 `indexed_hashes`, `common_hashes`, `metadata_bytes`, `memory_bytes`,
 `format_version` e `algorithm_version`. A memória estrutural do núcleo
-do banco é de aproximadamente 35,4 MiB no limite em LP64, incluindo a
+do banco é de aproximadamente 39,2 MiB no limite em LP64, incluindo a
 capacidade de postings de 8 bytes cada, dados de referência, ponteiros e
-o diretório de cerca de 256 KiB. Durante cadastro, finalização e leitura
+o diretório de até cerca de 4 MiB. Durante cadastro, finalização e leitura
 existem reservas transitórias. O carregamento pode usar cerca de 6 MiB de
 contadores de âncoras além da estrutura final. O alocador nativo do banco
 tem limites por instância e sua reserva fica fora de `memory_limit` do Zend.
@@ -374,9 +382,15 @@ Assim, RSS e número de bancos carregados devem ser medidos no worker.
   o detector nativo, seu wrapper e o armazenamento compartilhado.
 
 O processamento faz zero I/O, zero threads adicionais e zero alocações
-PHP no caminho válido sem evento. Os objetivos de CPU de 5 µs por quadro
-de 20 ms e memória residente por sessão ainda serão confrontados com
-medições. A meta de CPU depende do hardware e da diversidade do banco.
+PHP no caminho válido sem evento. A validação mede CPU por quadro de 20 ms e memória residente por sessão. A meta de CPU depende do hardware e da diversidade do banco.
+
+Na validação com nove referências e score de 0,60, o banco reconheceu a
+família correta nos 39 áudios completos. Quatro gravações T05 continham
+quase cópias de trechos cadastrados. A contagem independente ficou em
+24/24 para T03, 8/8 para T12 e 3/7 para T05, totalizando 35/39 ante a
+meta de 36. Outras nove mensagens com grupos textuais distintos também
+geraram correspondência. A homologação foi reprovada. O validador gera
+o relatório detalhado em `validation/fingerprint-real/REPORT.md`.
 
 ## Testes e homologação
 
@@ -387,7 +401,7 @@ de fase, ambiguidade e saturação. Usa sequências determinísticas de três
 bandas simultâneas e a fala sintética existente como áudio desconhecido.
 Essas fixtures exercitam o contrato técnico.
 
-Após autorização de compilação, execute os PHPT novos e a suíte existente
+Para reproduzir os testes, execute os PHPT novos e a suíte existente
 em builds NTS e ZTS, incluindo compartilhado e estático, e verifique
 `php --ri psampler`. O teste C independente pode ser executado com ASan
 e UBSan, com fuzzing determinístico de PCM e PSDB.

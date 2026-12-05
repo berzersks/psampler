@@ -11,9 +11,10 @@
 #define FP_HEADER_SIZE 64u
 #define FP_DISK_RECORD_SIZE 8u
 #define FP_COMMON_FLAG UINT32_C(0x80000000)
-#define FP_HASH_MASK (FP_COMMON_FLAG - 1)
+#define FP_HASH_MASK ((UINT32_C(1) << FP_HASH_BITS) - 1)
+_Static_assert(FP_MAX_POSTINGS_PER_HASH < (1u << (31 - FP_HASH_BITS)), "posting count overlaps common flag");
 #define FP_INDEX_SHIFT 10u
-#define FP_INDEX_BUCKETS (1u << (FP_HASH_BITS - FP_INDEX_SHIFT))
+#define FP_LARGE_INDEX_SHIFT 6u
 #define FP_MAX_REFERENCE_WINDOWS (1 + (FP_MAX_REFERENCE - FP_WINDOW) / FP_HOP)
 #define FP_MIN_REFERENCE_WINDOWS (1 + (FP_MIN_REFERENCE - FP_WINDOW) / FP_HOP)
 
@@ -28,6 +29,7 @@ struct fp_database {
     fp_reference *references[FP_MAX_SIGNATURES];
     fp_posting *postings;
     uint32_t *offsets;
+    unsigned index_shift;
     unsigned count, posting_count, posting_capacity, indexed_hashes, common_hashes;
     size_t metadata_bytes, reference_bytes;
     bool sealed;
@@ -312,7 +314,11 @@ static fp_status fp_database_index(fp_database *database, bool sorted)
         database->sealed = true;
         return FP_OK;
     }
-    uint32_t *offsets = malloc((FP_INDEX_BUCKETS + 1) * sizeof(*offsets));
+    /* For large banks, a finer directory shortens each posting search.
+     * Both directory sizes address the same sorted array and common markers. */
+    database->index_shift = database->posting_count >= (1u << 19) ? FP_LARGE_INDEX_SHIFT : FP_INDEX_SHIFT;
+    unsigned buckets = 1u << (FP_HASH_BITS - database->index_shift);
+    uint32_t *offsets = malloc((buckets + 1) * sizeof(*offsets));
     if (!offsets) {
         return FP_NOMEM;
     }
@@ -326,10 +332,10 @@ static fp_status fp_database_index(fp_database *database, bool sorted)
         }
     }
     unsigned position = 0;
-    for (unsigned bucket = 0; bucket < FP_INDEX_BUCKETS; ++bucket) {
+    for (unsigned bucket = 0; bucket < buckets; ++bucket) {
         offsets[bucket] = position;
         while (position < database->posting_count
-                && (database->postings[position].hash >> FP_INDEX_SHIFT) == bucket) {
+                && (database->postings[position].hash >> database->index_shift) == bucket) {
             unsigned start = position, signatures = 0, previous = FP_MAX_SIGNATURES;
             uint32_t hash = database->postings[start].hash;
             do {
@@ -341,11 +347,14 @@ static fp_status fp_database_index(fp_database *database, bool sorted)
                 database->postings[start].hash |= FP_COMMON_FLAG;
                 ++database->common_hashes;
             } else {
+                /* Cache the list length in spare bits on its first posting.
+                 * The writer strips in-memory index fields from disk records. */
+                database->postings[start].hash |= (uint32_t) (position - start) << FP_HASH_BITS;
                 ++database->indexed_hashes;
             }
         }
     }
-    offsets[FP_INDEX_BUCKETS] = position;
+    offsets[buckets] = position;
     database->offsets = offsets;
     database->sealed = true;
     return FP_OK;
@@ -365,7 +374,7 @@ fp_database_stats fp_database_get_stats(const fp_database *database)
         .common_hashes = database->common_hashes,
         .memory_bytes = sizeof(*database) + database->reference_bytes
             + database->posting_capacity * sizeof(*database->postings)
-            + (database->offsets ? (FP_INDEX_BUCKETS + 1) * sizeof(*database->offsets) : 0),
+            + (database->offsets ? ((1u << (FP_HASH_BITS - database->index_shift)) + 1) * sizeof(*database->offsets) : 0),
         .metadata_bytes = database->metadata_bytes,
         .sealed = database->sealed
     };
@@ -381,8 +390,8 @@ const fp_posting *fp_database_lookup(const fp_database *database, uint32_t hash,
 {
     *count = 0;
     *common = false;
-    unsigned bucket = hash >> FP_INDEX_SHIFT;
-    if (!database->offsets || bucket >= FP_INDEX_BUCKETS) {
+    unsigned bucket = hash >> database->index_shift;
+    if (!database->offsets || hash >= (1u << FP_HASH_BITS)) {
         return NULL;
     }
     unsigned low = database->offsets[bucket], end = database->offsets[bucket + 1];
@@ -402,12 +411,8 @@ const fp_posting *fp_database_lookup(const fp_database *database, uint32_t hash,
         *common = true;
         return NULL;
     }
-    unsigned start = low++;
-    while (low < end && (database->postings[low].hash & FP_HASH_MASK) == hash) {
-        ++low;
-    }
-    *count = low - start;
-    return database->postings + start;
+    *count = database->postings[low].hash >> FP_HASH_BITS;
+    return database->postings + low;
 }
 
 const char *fp_database_id(const fp_database *database, unsigned signature)
@@ -435,6 +440,30 @@ const char *fp_database_classification(const fp_database *database, unsigned sig
     }
     *length = sizeof("unknown") - 1;
     return "unknown";
+}
+
+static const unsigned char *fp_group(const fp_database *database, unsigned signature, size_t *len)
+{
+    size_t size, position = 0, key_len;
+    const unsigned char *metadata = fp_database_metadata(database, signature, &size), *key, *value;
+    while (fp_metadata_next(metadata, size, &position, &key, &key_len, &value, len)) {
+        if (key_len == 5 && !memcmp(key, "group", 5) && *len) {
+            return value;
+        }
+    }
+    return NULL;
+}
+
+bool fp_same_group(const fp_database *database, unsigned a, unsigned b)
+{
+    size_t alen, blen;
+    const unsigned char *ag = fp_group(database, a, &alen), *bg = fp_group(database, b, &blen);
+    if (!ag || !bg || alen != blen || memcmp(ag, bg, alen)) {
+        return false;
+    }
+    const char *ac = fp_database_classification(database, a, &alen);
+    const char *bc = fp_database_classification(database, b, &blen);
+    return alen == blen && !memcmp(ac, bc, alen);
 }
 
 static uint32_t fp_crc32(uint32_t crc, const unsigned char *data, size_t len)

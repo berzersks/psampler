@@ -5,7 +5,7 @@
 #include <stdio.h>
 
 #define FP_FORMAT_VERSION 1u
-#define FP_ALGORITHM_VERSION 1u
+#define FP_ALGORITHM_VERSION 2u
 #define FP_MAX_SIGNATURES 4096u
 #define FP_MAX_POSTINGS 4000000u
 #define FP_MAX_ID 128u
@@ -44,6 +44,7 @@ fp_database_stats fp_database_get_stats(const fp_database *database);
 const fp_spectral_plan *fp_database_plan(const fp_database *database);
 const fp_posting *fp_database_lookup(const fp_database *database, uint32_t hash,
     unsigned *count, bool *common);
+bool fp_same_group(const fp_database *database, unsigned a, unsigned b);
 const char *fp_database_id(const fp_database *database, unsigned signature);
 const unsigned char *fp_database_metadata(const fp_database *database, unsigned signature,
     size_t *length);

@@ -191,11 +191,22 @@ static void fp_confirm(fp_detector *detector, unsigned anchor)
 {
     const fp_candidate *best = NULL;
     unsigned count = detector->metrics.active_candidates;
+    bool aligned = false, distinct = false, enough = false;
     for (unsigned i = 0; i < count; ++i) {
         const fp_candidate *candidate = &detector->candidates[i];
-        if (candidate->last == anchor && candidate->count >= FP_MIN_EVIDENCE
-                && fp_duration(candidate) >= detector->options.min_match_ms
-                && fp_score(candidate) >= detector->options.min_match_score
+        if (candidate->last != anchor) {
+            continue;
+        }
+        aligned = true;
+        if (candidate->count < FP_MIN_EVIDENCE) {
+            continue;
+        }
+        distinct = true;
+        if (fp_duration(candidate) < detector->options.min_match_ms) {
+            continue;
+        }
+        enough = true;
+        if (fp_score(candidate) >= detector->options.min_match_score
                 && fp_better(candidate, best)) {
             best = candidate;
         }
@@ -207,7 +218,8 @@ static void fp_confirm(fp_detector *detector, unsigned anchor)
             if (other->signature != best->signature && anchor - other->last <= FP_RIVAL_FRESHNESS
                     && 4u * other->count >= 3u * best->count
                     && 4u * fp_duration(other) >= 3u * fp_duration(best)
-                    && fp_score(other) >= fp_score(best) - FP_SCORE_MARGIN) {
+                    && fp_score(other) >= fp_score(best) - FP_SCORE_MARGIN
+                    && !fp_same_group(detector->database, best->signature, other->signature)) {
                 ambiguous = true;
                 break;
             }
@@ -216,6 +228,10 @@ static void fp_confirm(fp_detector *detector, unsigned anchor)
     /* Keep the ambiguity visible between credited positions, but reevaluate
      * before any later confirmation. */
     if (!best) {
+        detector->metrics.unaligned_windows += !aligned;
+        detector->metrics.insufficient_evidence_windows += aligned && !distinct;
+        detector->metrics.insufficient_span_windows += distinct && !enough;
+        detector->metrics.insufficient_score_windows += enough;
         return;
     }
     if (ambiguous) {
@@ -368,16 +384,25 @@ static void fp_process_window(fp_detector *detector)
     unsigned frame = detector->extractor.windows;
     unsigned count = fp_extract_window(&detector->extractor, fp_database_plan(detector->database), hashes);
     ++detector->metrics.fft_windows_processed;
+    ++detector->metrics.spectrum[detector->extractor.history[frame % (FP_LOOKAHEAD + 1)].reason];
+    if (frame >= FP_LOOKAHEAD && !count) {
+        detector->metrics.stationary_anchors += detector->extractor.unchanged_pair;
+        detector->metrics.unavailable_pairs += !detector->extractor.valid_pair;
+    }
     if (frame < FP_LOOKAHEAD) {
         return;
     }
     unsigned anchor = frame - FP_LOOKAHEAD;
     fp_expire(detector, anchor);
     detector->metrics.hashes_generated += count;
+    detector->metrics.band_anchors += count && (hashes[0] >> 24) == 3;
     if (count < FP_LOCAL_HITS) {
         return;
     }
-    if (!fp_apply_votes(detector, anchor, hashes, count)) {
+    uint64_t discarded = detector->metrics.hashes_discarded;
+    bool completed = fp_apply_votes(detector, anchor, hashes, count);
+    detector->metrics.common_hash_windows += detector->metrics.hashes_discarded != discarded;
+    if (!completed) {
         ++detector->metrics.work_limit_hits;
         fp_clear_candidates(detector);
         return;

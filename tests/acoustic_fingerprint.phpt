@@ -51,6 +51,31 @@ $bank->add('b', $pcm, ['classification' => 'announcement']);
 $bank->seal();
 $d = new AcousticFingerprintDetector($bank);
 fpCheck($d->push($pcm) === null && $d->metrics()['ambiguous_matches'] > 0, 'cross-class tie');
+foreach ([['A', 'voicemail', true], ['B', 'voicemail', false], ['A', 'announcement', false]] as [$group, $class, $compatible]) {
+    $bank = new AcousticFingerprintDatabase();
+    $bank->add('one', $pcm, ['group' => 'A', 'classification' => 'voicemail']);
+    $bank->add('two', $pcm, ['group' => $group, 'classification' => $class]);
+    $bank->seal();
+    fpCheck(((new AcousticFingerprintDetector($bank))->push($pcm) !== null) === $compatible, 'explicit semantic group');
+}
+// Low fundamental with two weak changing bands. The three-peak path rejects every window.
+$voice = '';
+$seed = 119;
+for ($symbol = 0; $symbol < 40; ++$symbol) {
+    $low = 4 + (fpRandom($seed) >> 8) % 5;
+    $mid = 13 + (fpRandom($seed) >> 8) % 10;
+    $high = 28 + (fpRandom($seed) >> 8) % 15;
+    $amplitude = 1000 + 1000 * ((fpRandom($seed) >> 8) % 3);
+    for ($i = 0; $i < 480; ++$i) {
+        $phase = 2 * M_PI * $i / 256;
+        $sample = 9000 * sin($low * $phase) + $amplitude * sin($mid * $phase) + 1800 * cos($high * $phase);
+        $voice .= pack('v', (int) (min(1.0, $i / 36, (479 - $i) / 36) * $sample));
+    }
+}
+$d = new AcousticFingerprintDetector(fpBank($voice));
+$event = fpFeed($d, fpSilence(407) . fpScale($voice, .7), [320]);
+fpCheck($event !== null && $d->metrics()['valid_spectra'] === 0 && $d->metrics()['band_anchors'] > 0,
+    'band trajectories recognize speech-like spectra after an off-grid prefix');
 echo "fingerprint evidence OK\n";
 ?>
 --EXPECT--

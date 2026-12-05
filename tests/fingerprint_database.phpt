@@ -42,7 +42,7 @@ try {
         substr($bytes, 0, 55), substr($bytes, 0, -1), $bytes . '!',
         'X' . substr($bytes, 1), substr_replace($bytes, '!', -1, 1),
         fpCrc(substr_replace($payload, pack('v', 2), 8, 2)),
-        fpCrc(substr_replace($payload, pack('v', 2), 10, 2)),
+        fpCrc(substr_replace($payload, pack('v', 1), 10, 2)),
         fpCrc(substr_replace($payload, pack('V', 0xffffffff), 36, 4)),
         fpCrc(substr_replace($payload, pack('V', 0xffffffff), 40, 4)),
         fpCrc(substr_replace($payload, pack('v', 4097), 66, 2)),

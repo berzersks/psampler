@@ -33,7 +33,15 @@ typedef struct {
     uint8_t reverse[FP_WINDOW];
 } fp_spectral_plan;
 
+typedef enum {
+    FP_SPECTRUM_OK, FP_LOW_ENERGY, FP_LOW_BAND, FP_CONCENTRATED,
+    FP_TOO_FEW_PEAKS, FP_PEAK_SPACING, FP_DIFFUSE, FP_SPECTRUM_REASONS
+} fp_spectrum_reason;
+
 typedef struct {
+    uint8_t band_bin[4], level[4];
+    bool voiced;
+    uint8_t reason;
     uint8_t bin[FP_PEAKS];
     bool valid;
 } fp_peaks;
@@ -42,6 +50,7 @@ typedef struct {
     int16_t samples[FP_WINDOW];
     fp_peaks history[FP_LOOKAHEAD + 1];
     unsigned filled, windows;
+    bool unchanged_pair, valid_pair;
 } fp_extractor;
 
 void fp_spectral_init(fp_spectral_plan *plan);
@@ -64,6 +73,8 @@ typedef struct {
     uint64_t samples_processed, fft_windows_processed, hashes_generated;
     uint64_t hashes_discarded, index_lookups, candidate_comparisons;
     uint64_t matches_found, ambiguous_matches, discontinuities, work_limit_hits;
+    uint64_t spectrum[FP_SPECTRUM_REASONS], band_anchors, stationary_anchors, unavailable_pairs;
+    uint64_t common_hash_windows, insufficient_span_windows, insufficient_evidence_windows, insufficient_score_windows, unaligned_windows;
     unsigned active_candidates, peak_active_candidates;
 } fp_metrics;
 

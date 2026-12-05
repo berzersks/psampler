@@ -153,7 +153,7 @@ $analyzer->reset(); // preserva callbacks
 Veja [a API e os testes](docs/acoustic-stream-analyzer.md) e
 [a validação acústica com gravações](docs/acoustic-rec2.md).
 
-## Acoustic Fingerprint Engine V1
+## Acoustic Fingerprint Engine V2
 
 Reconhecimento incremental de assinaturas cadastradas em PCM16LE mono a 8 kHz.
 O banco selado pode ser carregado uma vez por worker e compartilhado entre

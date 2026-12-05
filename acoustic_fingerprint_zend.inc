@@ -566,6 +566,21 @@ PHP_METHOD(AcousticFingerprintDetector, metrics)
     FP_ADD_COUNTER(fft_windows_processed);
     FP_ADD_COUNTER(hashes_generated);
     FP_ADD_COUNTER(hashes_discarded);
+    static const char *const reasons[FP_SPECTRUM_REASONS] = {
+        "valid_spectra", "low_energy", "low_phone_band", "concentrated",
+        "too_few_peaks", "peak_spacing", "diffuse"
+    };
+    for (unsigned i = 0; i < FP_SPECTRUM_REASONS; ++i) {
+        fp_add_counter(return_value, reasons[i], m->spectrum[i]);
+    }
+    FP_ADD_COUNTER(band_anchors);
+    FP_ADD_COUNTER(stationary_anchors);
+    FP_ADD_COUNTER(unavailable_pairs);
+    FP_ADD_COUNTER(common_hash_windows);
+    FP_ADD_COUNTER(insufficient_span_windows);
+    FP_ADD_COUNTER(insufficient_evidence_windows);
+    FP_ADD_COUNTER(insufficient_score_windows);
+    FP_ADD_COUNTER(unaligned_windows);
     FP_ADD_COUNTER(index_lookups);
     FP_ADD_COUNTER(candidate_comparisons);
     FP_ADD_COUNTER(active_candidates);

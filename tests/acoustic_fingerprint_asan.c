@@ -146,7 +146,55 @@ static void fuzz_psdb(const unsigned char *valid, size_t length)
     free(broken);
 }
 
-int main(void)
+/* The PHP validator writes size, phase, expected signature+1 (zero = no
+ * match), elapsed ms as LE u32, then PCM. Replay through the sanitized core. */
+static uint32_t read_le32(const unsigned char *p)
+{
+    return p[0] | ((uint32_t) p[1] << 8) | ((uint32_t) p[2] << 16) | ((uint32_t) p[3] << 24);
+}
+
+static void replay_real(const char *database_path, const char *corpus_path)
+{
+    fp_database *bank = NULL;
+    assert(fp_database_load(database_path, &bank) == FP_OK);
+    fp_detector *detector = new_detector(bank, 20);
+    FILE *file = fopen(corpus_path, "rb");
+    assert(file);
+    unsigned char header[16], pcm[320];
+    unsigned recordings = 0;
+    size_t n;
+    while ((n = fread(header, 1, sizeof(header), file)) != 0) {
+        assert(n == sizeof(header));
+        unsigned remaining = read_le32(header);
+        fp_detector_reset(detector);
+        if (read_le32(header + 4)) {
+            fp_detector_answer(detector);
+        }
+        unsigned signature = 0, elapsed = 0;
+        while (remaining) {
+            size_t bytes = remaining < sizeof(pcm) ? remaining : sizeof(pcm);
+            assert(fread(pcm, 1, bytes, file) == bytes);
+            fp_match event;
+            int result = fp_detector_push(detector, pcm, bytes, &event);
+            assert(result >= 0);
+            if (result == 1) {
+                assert(!signature);
+                signature = event.signature + 1;
+                elapsed = event.elapsed_ms;
+            }
+            remaining -= (unsigned) bytes;
+        }
+        assert(signature == read_le32(header + 8) && elapsed == read_le32(header + 12));
+        ++recordings;
+    }
+    assert(!ferror(file) && recordings > 0);
+    printf("Real PCM replays with identical signature and timing: %u\n", recordings);
+    fclose(file);
+    free(detector);
+    fp_database_destroy(bank);
+}
+
+int main(int argc, char **argv)
 {
     unsigned char pcm[FIXTURE_BYTES];
     fixture(pcm, 341);
@@ -195,6 +243,10 @@ int main(void)
     free(a);
     free(b);
     fp_database_destroy(bank);
+    assert(argc == 1 || argc == 3);
+    if (argc == 3) {
+        replay_real(argv[1], argv[2]);
+    }
     puts("Fingerprint native suite OK");
     return 0;
 }
