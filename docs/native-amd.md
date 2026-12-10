@@ -10,17 +10,18 @@ Quando `amd-native-final/` estiver ao lado de `buildspc.sh`, execute
 `./buildspc.sh` para usar o pacote local. Você pode indicar outro pacote com
 `PSAMPLER_AMD_PACKAGE` ou desativar o AMD com `PSAMPLER_AMD_PACKAGE=`.
 
-O script seleciona o toolchain glibc exigido pelo arquivo aprovado e gera o
-PHP CLI ZTS com psampler, Swoole e AMD embutidos. As árvores `source-amd-glibc` e
-`buildroot-amd-glibc` separam os artefatos desse build do cache musl do SPC.
+O script usa o perfil musl padrão do SPC para gerar o PHP CLI ZTS com psampler,
+Swoole e AMD embutidos. Quando `SPC_LIBC=glibc` é definido, as árvores
+`source-amd-glibc` e `buildroot-amd-glibc` separam os artefatos desse build.
 
 Para chamar o configure da árvore PHP diretamente, acrescente
 `--with-psampler-amd` com o caminho absoluto do pacote.
 
 O configure confere o manifesto SHA-256 aprovado. A etapa de integração usa
 Python 3.11 ou posterior, `patch`, os compiladores C/C++ e o Binutils do build.
-Ela copia o `core.o` aprovado e recompila os dois leitores com os parâmetros da
-receita congelada. Os recursos verificados entram na seção somente leitura do
+Ela recompila os dois leitores com os parâmetros da receita congelada. Em musl,
+também compila o objeto de decisão a partir do fonte aprovado. Em glibc, usa o
+`core.o` original. Os recursos verificados entram na seção somente leitura do
 executável. A biblioteca final do PHP tem hash próprio.
 
 `NativeAmdModel` carrega diretamente os pesos e bancos embutidos, sem extração.

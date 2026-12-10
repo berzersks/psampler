@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 
 
 SOURCE = Path(__file__).resolve().parent
+SCREENING_INCLUDE = 'research/operational_calibration/terminal-and-plc/build/matcher/normalization/bounded_front.hpp'
 ASSETS = (
     'experiments/discriminative/open-context-v2-runs/fold-0-regression.txt',
     'experiments/discriminative/open-context-v2-runs/fold-0-vocabulary.txt',
@@ -58,26 +59,50 @@ def write_assets(package: Path, work: Path) -> None:
     )))
 
 
+def recipe_arg(arg: str, roots: dict[str, Path]) -> str:
+    flag, path = ('-I', arg[2:]) if arg.startswith('-I') else ('', arg)
+    for prefix, directory in roots.items():
+        if path.startswith(prefix):
+            return flag + str(directory / path[len(prefix):])
+    return arg
+
+
 def build(package: Path, output: Path, cc: list[str], cxx: list[str], ar: list[str]) -> None:
     backend = json.loads((package / 'build/backend-recipe.json').read_text())
+    target = subprocess.check_output([*cxx, '-dumpmachine'], text=True).strip()
+    musl = '-linux-musl' in target
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix='build-', dir=output.parent) as scratch:
         work = Path(scratch)
         frozen = work / 'frozen'
+        overlay = work / 'overlay'
         shutil.copytree(package / 'src/frozen', frozen)
         subprocess.run(['patch', '--batch', '--fuzz=0', '-p1', '-i', str(SOURCE / 'loaders.patch')],
                        cwd=frozen, check=True)
         write_assets(package, work)
 
-        for _, *args in backend['commands']:
-            options = [arg.replace('/lab/', str(frozen) + '/').replace('/build/', str(work) + '/')
-                       for arg in args]
+        commands = backend['commands']
+        if musl:
+            shutil.copytree(package / 'src/overlay', overlay)
+            screening = overlay / 'screening.hpp'
+            source = screening.read_text()
+            include = f'#include "/lab/{SCREENING_INCLUDE}"'
+            if source.count(include) != 1:
+                raise ValueError('Unexpected include in the approved screening header')
+            screening.write_text(source.replace(include, f'#include "{frozen / SCREENING_INCLUDE}"'))
+            core = json.loads((package / 'build/core-recipe.json').read_text())
+            commands = [core['core_commands'][0], *commands]
+
+        roots = {'/lab/': frozen, '/overlay/': overlay, '/build/': work}
+        for _, *args in commands:
+            options = [recipe_arg(arg, roots) for arg in args]
             subprocess.run([*cxx, '-DPSAMPLER_AMD_EMBEDDED', '-I', str(SOURCE), '-I', str(work), *options],
                            cwd=work, check=True)
 
-        with (work / 'core.o').open('wb') as core:
-            subprocess.run([*ar, 'p', str(package / 'lib/libamd_native.a'), 'core.o'],
-                           stdout=core, check=True)
+        if not musl:
+            with (work / 'core.o').open('wb') as core:
+                subprocess.run([*ar, 'p', str(package / 'lib/libamd_native.a'), 'core.o'],
+                               stdout=core, check=True)
         subprocess.run([*cc, '-c', 'embedded_data.S', '-o', 'embedded_data.o'], cwd=work, check=True)
         subprocess.run([*ar, 'rcsD', output.name, 'core.o', 'silero.o', 'phonetic.o', 'embedded_data.o'],
                        cwd=work, check=True)

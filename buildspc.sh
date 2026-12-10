@@ -3,8 +3,8 @@ set -euo pipefail
 
 psampler_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 spc_root=/home/lotus/CLionProjects/pcg729
-source_path=source
-buildroot_path=buildroot
+source_path=${SOURCE_PATH:-$spc_root/source}
+buildroot_path=${BUILD_ROOT_PATH:-$spc_root/buildroot}
 
 if [[ ! -v PSAMPLER_AMD_PACKAGE && -d $psampler_root/amd-native-final ]]; then
   PSAMPLER_AMD_PACKAGE=$psampler_root/amd-native-final
@@ -15,18 +15,22 @@ if [[ -n ${PSAMPLER_AMD_PACKAGE:-} ]]; then
     printf 'Invalid native AMD package directory: %s\n' "$PSAMPLER_AMD_PACKAGE" >&2
     exit 1
   fi
-  if [[ ${SPC_LIBC:-glibc} != glibc ]]; then
-    printf 'The frozen native AMD archive requires the glibc toolchain.\n' >&2
-    exit 1
-  fi
-
-  export PSAMPLER_AMD_PACKAGE SPC_LIBC=glibc
-  # Keep glibc objects and archives out of the default musl cache.
-  export SOURCE_PATH="$spc_root/source-amd-glibc" BUILD_ROOT_PATH="$spc_root/buildroot-amd-glibc"
-  source_path=$SOURCE_PATH
-  buildroot_path=$BUILD_ROOT_PATH
-  export CC="${CC:-gcc}" CXX="${CXX:-g++}" AR="${AR:-ar}" LD="${LD:-ld}"
-  export SPC_CMD_VAR_PHP_MAKE_EXTRA_LDFLAGS_PROGRAM='-all-static -Wl,-O1'
+  export PSAMPLER_AMD_PACKAGE
+  case ${SPC_LIBC:-musl} in
+    musl) ;;
+    glibc)
+      # Keep glibc objects and archives out of the default musl cache.
+      source_path="$spc_root/source-amd-glibc"
+      buildroot_path="$spc_root/buildroot-amd-glibc"
+      export SOURCE_PATH="$source_path" BUILD_ROOT_PATH="$buildroot_path"
+      export CC="${CC:-gcc}" CXX="${CXX:-g++}" AR="${AR:-ar}" LD="${LD:-ld}"
+      export SPC_CMD_VAR_PHP_MAKE_EXTRA_LDFLAGS_PROGRAM='-all-static -Wl,-O1'
+      ;;
+    *)
+      printf 'The frozen native AMD supports musl or glibc on Linux x86-64.\n' >&2
+      exit 1
+      ;;
+  esac
   # SPC overrides configure's EXTRA_LIBS at make time.
   extra_libs=${SPC_CMD_VAR_PHP_MAKE_EXTRA_LIBS:-}
   amd_archive="$source_path/php-src/ext/psampler/.amd-embedded-build/libamd_embedded.a"
