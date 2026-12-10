@@ -5,6 +5,8 @@ binários nativos e utilitários para fluxos de áudio em tempo real.
 
 A versão atual é **0.8.0**. Esta versão adiciona [`MonotonicTimerFd`](#monotonictimerfd)
 e a função experimental [`psampler_rtp_parse()`](#leitura-binária-e-rtp).
+O build estático do PCG729 também oferece [AMD nativo](#amd-nativo-experimental)
+para detectar atendimento automatizado em telefonia.
 
 ## API pública
 
@@ -12,7 +14,8 @@ A extensão registra `Resampler`, `LPCM`, `ByteBuffer`, `PcmBuffer`,
 `PCMAnalyzer` e `AcousticStreamAnalyzer`. Em builds Linux com suporte a timerfd
 e inteiros PHP de 64 bits, também registra `MonotonicTimerFd`. A engine
 experimental desta árvore registra `AcousticFingerprintDatabase` e
-`AcousticFingerprintDetector`.
+`AcousticFingerprintDetector`. Quando compilada com AMD nativo, a extensão
+também registra `NativeAmdModel`, `NativeAmdSession` e `NativeAmdBatch`.
 
 As funções globais são `interleavePcmStereo()`, `monoToStereo()`,
 `stereoToMono()`, `psampler_binary_slice()` e `psampler_rtp_parse()`.
@@ -561,8 +564,80 @@ Veja [uso, ciclo de vida e tratamento de erros](docs/monotonic-timerfd.md).
 ## AMD nativo experimental
 
 O AMD pós-atendimento usa as decisões e os recursos do perfil congelado
-`53762aede5c8`. O PHP estático inclui pesos e bancos fonéticos para carregamento
-direto da memória. Consulte [compilação e contrato do AMD](docs/native-amd.md).
+`53762aede5c8` (ABI C v1). Ele processa o áudio recebido após o SIP 200 OK
+e classifica a sessão como `MACHINE` ou `HUMAN`. A aplicação decide como agir
+ao receber `MACHINE`. Silêncio e ausência de evidência de automação preservam
+a chamada.
+
+### PHP estático com AMD
+
+O PHP da pré-release foi compilado com musl para Linux x86-64 com AVX2 e
+FMA. O executável contém os pesos e os bancos fonéticos e os carrega
+diretamente da memória. A inferência funciona offline, sem arquivos de modelo
+externos, Python ou ONNX Runtime.
+[Pré-release do PCG729](https://github.com/spechshop/pcg729/releases/tag/amd-native-musl-test-20261210)
+
+Baixe o executável e o `SHA256SUMS` para o mesmo diretório. Confira a
+integridade antes de rodar o PHP.
+
+```bash
+sha256sum -c SHA256SUMS
+PHP_BIN=./pcg729-linux-x86_64-zts-php8.5.12-amd-native-musl-test-20261210
+chmod +x "$PHP_BIN"
+"$PHP_BIN" -n --ri psampler
+```
+
+O build com AMD lista `Native AMD (experimental)` com o perfil aprovado,
+`Native AMD assets` como `embedded (memory)` e as três classes da API.
+
+Para recompilar, use o SPC do PCG729 com suporte a AMD. No perfil musl, o
+SPC baixa `psampler` da branch `master` e `libamd` da branch `main` do
+repositório independente. O nome da fonte para `download` é `libamd`. O
+alvo de biblioteca `libamd-embedded` produz `libamd_embedded.a`, que entra
+no link estático do PHP.
+[Instruções de preparação do SPC](https://github.com/spechshop/pcg729/blob/40105bce50d30c61cb8ca584385251c6ca8dea4f/README.md#exemplo-de-compilação)
+
+```bash
+bin/spc download psampler
+bin/spc download libamd
+bin/spc build --build-cli 'bcg729,psampler,opus,swoole,sockets,filter,standard' --enable-zts --no-strip
+buildroot/bin/php -n --ri psampler
+```
+
+### Uso em PHP
+
+Crie um `NativeAmdModel` por worker e compartilhe-o entre as sessões do worker.
+Crie um `NativeAmdSession` por chamada. Entregue o PCM já decodificado em
+PCM16LE mono a 8 kHz, com 160 amostras (320 bytes) por bloco de 20 ms.
+
+```php
+$model = new NativeAmdModel();
+$session = new NativeAmdSession($model);
+
+// Execute a cada bloco PCM recebido do decodificador.
+$status = $session->submit($pcm16le, substituted: $usedPlc);
+if ($status === NativeAmdSession::OK || $status === NativeAmdSession::DONE) {
+    $session->work();
+}
+
+$result = $session->snapshot();
+if ($result['complete']) {
+    $label = $result['label'] === NativeAmdSession::MACHINE ? 'MACHINE' : 'HUMAN';
+    $decisionMs = $result['decision_samples'] * 1000 / NativeAmdSession::SAMPLE_RATE;
+}
+```
+
+- Use PLC para pacotes perdidos e marque os blocos com amostras substituídas
+  com `substituted: true`. Declare uma lacuna sem substituto com
+  `discontinuity()`.
+- Ao encerrar a entrada, use `finish()` com zero a 159 amostras originais
+  restantes e prossiga com `work()` até `snapshot()['complete']`. O retorno
+  `DONE` de `submit()` também pode indicar que a janela de entrada fechou e
+  a decisão ainda precisa ser processada.
+- Use `NativeAmdBatch::tick()` para processar em conjunto sessões distintas
+  do mesmo modelo. A capacidade padrão é de 32 sessões por lote.
+
+Consulte [o contrato da API e o build local alternativo](docs/native-amd.md).
 
 ## Compilação
 
