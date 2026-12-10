@@ -1,0 +1,18 @@
+{
+  "base_cli": "bfe28b088f471dea52d90bf271df3ef1c8c7d01bf48bbdb0af0f45e9b7e1328c",
+  "base_archive": "6e1a41a2a0686e14906dbf06853ac0069a5f79718b73c3fe953e464cbd8cb965",
+  "base_flow": "586a57c527ca83cd6444494e65a1d190d92e4e059dc83dc0bd1a779dc1e76f90",
+  "profile_sha256": "731c64d14be2c9bc320897cd820f2ee846b2fe7f406a923ea60959bf5e452735",
+  "bank_sha256": "d60b9c1f4368451495d129c7a895216341bcfda92eb7c3147194026592a8bf79",
+  "candidate_hashes": {
+    "amd-wav": "53762aede5c84119fda365db2d86183733da2d19ca80286de17a1eb84cdc0010",
+    "amd-wav-plc": "41f85dd1c2a6b31da69472aec5b096bd1be5f7c7ea9ed35572b14558d48622f6",
+    "libamd_native.a": "1f8cfcd4d62a04807c1910336294e9d3048c31b1f352e90a3c922a8e22fbec46"
+  },
+  "derived_hashes": {
+    "hybrid.hpp": "c77ab6b012ecf95f324eee06aa2b8d1adfdf59f1d2b6aaf8898d7ab63c48c683",
+    "postal_pair.hpp": "97fcfc7f76e99f7cb8364fcd0bf06164e2a50ab80e4cfa7a182f815e7e40502a",
+    "postal_enrolled.hpp": "2bb45be0f1c08e1ada8824bc87e4d0ac4c5c22b748c5c1b2b8d7aacc495cc818"
+  },
+  "build_script_sha256": "0ffb7519b2ec944a76b733f6c2b518384b17cbd4601a13876f2e4f5ac41f36fd"
+}

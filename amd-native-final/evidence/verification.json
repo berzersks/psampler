@@ -1,0 +1,143 @@
+{
+  "rebuild": {
+    "toolchain": {
+      "compiler": "12.2.0",
+      "binutils": "GNU ar (GNU Binutils for Debian) 2.40",
+      "libc": "glibc 2.36"
+    },
+    "artifacts": {
+      "bin/amd-wav": "53762aede5c84119fda365db2d86183733da2d19ca80286de17a1eb84cdc0010",
+      "bin/amd-wav-plc": "41f85dd1c2a6b31da69472aec5b096bd1be5f7c7ea9ed35572b14558d48622f6",
+      "bin/amd-example": "7639f36d6b029e2d813109db0f21213d04cea544aef6a495e4a6a95fa4ac8a66",
+      "lib/libamd_native.a": "1f8cfcd4d62a04807c1910336294e9d3048c31b1f352e90a3c922a8e22fbec46"
+    },
+    "objects": {
+      "phonetic.o": "021492239c2065d478c72abd26e7ef906931e75838fda9138c6fa091a3fce347",
+      "silero.o": "c4ba78ede50aab545ffd98f917ae9543dbb47921aa15873525cc33b0779ecbda"
+    }
+  },
+  "checks": {
+    "approved_artifacts": {
+      "bin/amd-wav": "53762aede5c84119fda365db2d86183733da2d19ca80286de17a1eb84cdc0010",
+      "bin/amd-wav-plc": "41f85dd1c2a6b31da69472aec5b096bd1be5f7c7ea9ed35572b14558d48622f6",
+      "bin/amd-example": "7639f36d6b029e2d813109db0f21213d04cea544aef6a495e4a6a95fa4ac8a66",
+      "lib/libamd_native.a": "1f8cfcd4d62a04807c1910336294e9d3048c31b1f352e90a3c922a8e22fbec46"
+    },
+    "licensed_package_hashes_ok": true,
+    "toolchain_gcc": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0",
+    "abi_c_test": {
+      "abi_test": "ABI C: modelo compartilhado, interleaving, EOF, descontinuidade, fila cheia e reset verificados.",
+      "batch_abi_test": "ABI batch: EOF parcial, reuso, modelo, backlog, descontinuidade e encaminhamento verificados."
+    },
+    "c_exports": [
+      "amd_abi_version",
+      "amd_batch_create",
+      "amd_batch_destroy",
+      "amd_batch_tick",
+      "amd_model_create",
+      "amd_model_destroy",
+      "amd_session_create",
+      "amd_session_destroy",
+      "amd_session_discontinuity",
+      "amd_session_finish",
+      "amd_session_inline_bytes",
+      "amd_session_reset",
+      "amd_session_snapshot",
+      "amd_session_submit",
+      "amd_session_submit_tagged",
+      "amd_session_work"
+    ],
+    "x012": {
+      "wav_sha256": "188bdf16078f169b2aaad43e2cc0fde74e7b25ff24031cba330dd54786907ca9",
+      "missing_plc_rejected": true,
+      "closes_machine_ms": 1520,
+      "example": "label=2 reason=2 samples=12160",
+      "cli": {
+        "amd-wav": {
+          "label": 2,
+          "reason": 2,
+          "decision_samples": 12160
+        },
+        "amd-wav-plc": {
+          "label": 2,
+          "reason": 2,
+          "decision_samples": 12160
+        }
+      }
+    }
+  },
+  "prior_causal_prefix_proof": {
+    "archive_role": "prefix_proof",
+    "cases": {
+      "X012": [
+        {
+          "label": 1,
+          "reason": 4,
+          "decision_samples": 12000
+        },
+        {
+          "label": 2,
+          "reason": 2,
+          "decision_samples": 12160
+        }
+      ],
+      "R094": [
+        {
+          "label": 1,
+          "reason": 4,
+          "decision_samples": 15840
+        },
+        {
+          "label": 2,
+          "reason": 2,
+          "decision_samples": 16000
+        }
+      ],
+      "R591": [
+        {
+          "label": 1,
+          "reason": 4,
+          "decision_samples": 51360
+        },
+        {
+          "label": 2,
+          "reason": 2,
+          "decision_samples": 51520
+        }
+      ],
+      "X020": [
+        {
+          "label": 1,
+          "reason": 4,
+          "decision_samples": 21280
+        },
+        {
+          "label": 2,
+          "reason": 2,
+          "decision_samples": 21440
+        }
+      ],
+      "E27": [
+        {
+          "label": 1,
+          "reason": 4,
+          "decision_samples": 24480
+        },
+        {
+          "label": 2,
+          "reason": 2,
+          "decision_samples": 24640
+        }
+      ]
+    }
+  },
+  "isolation": {
+    "mounts_build": [
+      "release read-only",
+      "new output"
+    ],
+    "smoke_input": "only the already approved X012 WAV, read-only",
+    "network": "none",
+    "links_into_lab": 0
+  }
+}

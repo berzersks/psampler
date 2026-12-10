@@ -558,6 +558,12 @@ oferece um temporizador não bloqueante com prazo absoluto na mesma escala de
 monitorado pelo loop de eventos e a expiração é drenada com `consume()`.
 Veja [uso, ciclo de vida e tratamento de erros](docs/monotonic-timerfd.md).
 
+## AMD nativo experimental
+
+O AMD pós-atendimento usa as decisões e os recursos do perfil congelado
+`53762aede5c8`. O PHP estático inclui pesos e bancos fonéticos para carregamento
+direto da memória. Consulte [compilação e contrato do AMD](docs/native-amd.md).
+
 ## Compilação
 
 Use `phpize`, `php-config` e o PHP CLI do mesmo build, com os headers de

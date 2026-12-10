@@ -24,6 +24,9 @@
 
 #include "acoustic_stream_zend.inc"
 #include "acoustic_fingerprint_zend.inc"
+#ifdef PSAMPLER_HAVE_NATIVE_AMD
+#include "native_amd_zend.inc"
+#endif
 
 static zend_class_entry *psampler_ce;
 static zend_class_entry *lpcm_ce;
@@ -1022,6 +1025,12 @@ PHP_MINIT_FUNCTION(psampler)
 {
     zend_class_entry ce;
 
+#ifdef PSAMPLER_HAVE_NATIVE_AMD
+    if (amd_abi_version() != AMD_ABI_VERSION) {
+        zend_error(E_WARNING, "Incompatible native AMD ABI");
+        return FAILURE;
+    }
+#endif
     filter_cache_init();
     
     // Inicializa handlers personalizados para Resampler
@@ -1060,6 +1069,9 @@ PHP_MINIT_FUNCTION(psampler)
     pcm_analyzer_ce->create_object = pcm_analyzer_create;
     acoustic_register();
     fp_register();
+#ifdef PSAMPLER_HAVE_NATIVE_AMD
+    psampler_amd_register();
+#endif
 #ifdef PSAMPLER_MONOTONIC_TIMERFD
     psampler_register_monotonic_timerfd_class();
 #endif
@@ -1090,6 +1102,12 @@ PHP_MINFO_FUNCTION(psampler)
     php_info_print_table_row(2, "PCM native API", "v1; startup registry, PCM16LE borrowed access");
     php_info_print_table_row(2, "Binary native API", "v1; synchronous borrowed spans, optional providers");
     php_info_print_table_row(2, "Swoole Buffer bridge", psampler_swoole_bridge_status());
+#ifdef PSAMPLER_HAVE_NATIVE_AMD
+    php_info_print_table_row(2, "Native AMD (experimental)", "53762aede5c8 (ABI C v1)");
+    php_info_print_table_row(2, "Native AMD assets", "embedded (memory)");
+#else
+    php_info_print_table_row(2, "Native AMD (experimental)", "disabled");
+#endif
     php_info_print_table_end();
 
     // Classes expostas ao userland
@@ -1135,6 +1153,15 @@ PHP_MINFO_FUNCTION(psampler)
         "discontinuity(): void, state(): array, metrics(): array, reset(): void");
     php_info_print_table_row(2, "PCMAnalyzer",
         "__construct(int sampleRate=8000, int frameDurationMs=20), analyze(string pcm): array");
+#ifdef PSAMPLER_HAVE_NATIVE_AMD
+    php_info_print_table_row(2, "NativeAmdModel", "__construct()");
+    php_info_print_table_row(2, "NativeAmdSession",
+        "__construct(NativeAmdModel model), submit(string pcm, bool substituted=false): int, "
+        "submitBuffer(PcmBuffer pcm, bool substituted=false): int, finish(string tail=\"\"): int, "
+        "work(int phoneticBudget=8): int, snapshot(): array, discontinuity(): int, reset(): int");
+    php_info_print_table_row(2, "NativeAmdBatch",
+        "__construct(NativeAmdModel model, int capacity=32), tick(array sessions, int phoneticBudget=8): int");
+#endif
     php_info_print_table_end();
 
     // Funcoes globais expostas ao userland

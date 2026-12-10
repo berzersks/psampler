@@ -1,0 +1,4132 @@
+{
+  "corpus_sha256": "7a1c270a625981ee3d5f5375be288452a98e75ea3d31a96c192939e3f5d10955",
+  "working_groups": [
+    "real-0723a89665bdcd77bc61",
+    "real-0877f263962792e3a72c",
+    "real-097d7d2fc2ba66ae40d5",
+    "real-0f054506bfe6b63547a1",
+    "real-126c50962d9e0cab03df",
+    "real-2693607d1e93f93ed3af",
+    "real-2bda020585d81ea3981a",
+    "real-4fa32af010f7315eaadb"
+  ],
+  "clean": {
+    "pcm": {
+      "groups": {
+        "primary/human": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/mailbox": {
+          "before": {
+            "machine": {
+              "count": 54,
+              "total": 136,
+              "rate": 0.39705882352941174,
+              "wilson95": [
+                0.3187421647577285,
+                0.48103109106977365
+              ]
+            },
+            "by_5s": {
+              "count": 38,
+              "total": 136,
+              "rate": 0.27941176470588236,
+              "wilson95": [
+                0.2108551863368588,
+                0.36008750472207457
+              ]
+            },
+            "time_ms": {
+              "median": 2290.0,
+              "p95": 9800.0,
+              "first": 1760.0,
+              "last": 9980.0,
+              "p90": 9460.0
+            },
+            "machine_reasons": {
+              "2": 52,
+              "3": 2
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 134,
+              "total": 136,
+              "rate": 0.9852941176470589,
+              "wilson95": [
+                0.9479682711340823,
+                0.9959578085362643
+              ]
+            },
+            "by_5s": {
+              "count": 122,
+              "total": 136,
+              "rate": 0.8970588235294118,
+              "wilson95": [
+                0.8346183375297825,
+                0.9376848185641372
+              ]
+            },
+            "time_ms": {
+              "median": 2640.0,
+              "p95": 7760.0,
+              "first": 1480.0,
+              "last": 9400.0,
+              "p90": 3840.0
+            },
+            "machine_reasons": {
+              "2": 132,
+              "3": 2
+            }
+          }
+        },
+        "primary/mailbox/family/aviso_a_revisar": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/mailbox/family/cobranca": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 11,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.25883296696803165
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 11,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.25883296696803165
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 11,
+              "total": 11,
+              "rate": 1.0,
+              "wilson95": [
+                0.7411670330319684,
+                1
+              ]
+            },
+            "by_5s": {
+              "count": 11,
+              "total": 11,
+              "rate": 1.0,
+              "wilson95": [
+                0.7411670330319684,
+                1
+              ]
+            },
+            "time_ms": {
+              "median": 2000.0,
+              "p95": 2040.0,
+              "first": 2000.0,
+              "last": 2040.0,
+              "p90": 2040.0
+            },
+            "machine_reasons": {
+              "2": 11
+            }
+          }
+        },
+        "primary/mailbox/family/convite_e_caixa_postal": {
+          "before": {
+            "machine": {
+              "count": 30,
+              "total": 36,
+              "rate": 0.8333333333333334,
+              "wilson95": [
+                0.6810920568872054,
+                0.9212955240498188
+              ]
+            },
+            "by_5s": {
+              "count": 30,
+              "total": 36,
+              "rate": 0.8333333333333334,
+              "wilson95": [
+                0.6810920568872054,
+                0.9212955240498188
+              ]
+            },
+            "time_ms": {
+              "median": 2220.0,
+              "p95": 2320.0,
+              "first": 2040.0,
+              "last": 2320.0,
+              "p90": 2300.0
+            },
+            "machine_reasons": {
+              "2": 30
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 36,
+              "total": 36,
+              "rate": 1.0,
+              "wilson95": [
+                0.9035813714055363,
+                1
+              ]
+            },
+            "by_5s": {
+              "count": 36,
+              "total": 36,
+              "rate": 1.0,
+              "wilson95": [
+                0.9035813714055363,
+                1
+              ]
+            },
+            "time_ms": {
+              "median": 2000.0,
+              "p95": 2640.0,
+              "first": 1800.0,
+              "last": 2680.0,
+              "p90": 2080.0
+            },
+            "machine_reasons": {
+              "2": 36
+            }
+          }
+        },
+        "primary/mailbox/family/correio_de_voz": {
+          "before": {
+            "machine": {
+              "count": 16,
+              "total": 70,
+              "rate": 0.22857142857142856,
+              "wilson95": [
+                0.14588063222572437,
+                0.33950331593984906
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 70,
+              "rate": 0.0,
+              "wilson95": [
+                3.469446951953614e-18,
+                0.0520230624102669
+              ]
+            },
+            "time_ms": {
+              "median": 9240.0,
+              "p95": 9980.0,
+              "first": 8080.0,
+              "last": 9980.0,
+              "p90": 9900.0
+            },
+            "machine_reasons": {
+              "2": 16
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 70,
+              "total": 70,
+              "rate": 1.0,
+              "wilson95": [
+                0.9479769375897331,
+                1
+              ]
+            },
+            "by_5s": {
+              "count": 58,
+              "total": 70,
+              "rate": 0.8285714285714286,
+              "wilson95": [
+                0.7238335196785457,
+                0.8991227535947075
+              ]
+            },
+            "time_ms": {
+              "median": 2960.0,
+              "p95": 8480.0,
+              "first": 1480.0,
+              "last": 9400.0,
+              "p90": 7440.0
+            },
+            "machine_reasons": {
+              "2": 70
+            }
+          }
+        },
+        "primary/mailbox/family/mailbox": {
+          "before": {
+            "machine": {
+              "count": 8,
+              "total": 17,
+              "rate": 0.47058823529411764,
+              "wilson95": [
+                0.26165106442409447,
+                0.6903676493999557
+              ]
+            },
+            "by_5s": {
+              "count": 8,
+              "total": 17,
+              "rate": 0.47058823529411764,
+              "wilson95": [
+                0.26165106442409447,
+                0.6903676493999557
+              ]
+            },
+            "time_ms": {
+              "median": 1770.0,
+              "p95": 3840.0,
+              "first": 1760.0,
+              "last": 3840.0,
+              "p90": 3840.0
+            },
+            "machine_reasons": {
+              "2": 6,
+              "3": 2
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 17,
+              "total": 17,
+              "rate": 1.0,
+              "wilson95": [
+                0.8156818649911481,
+                0.9999999999999998
+              ]
+            },
+            "by_5s": {
+              "count": 17,
+              "total": 17,
+              "rate": 1.0,
+              "wilson95": [
+                0.8156818649911481,
+                0.9999999999999998
+              ]
+            },
+            "time_ms": {
+              "median": 1480.0,
+              "p95": 3840.0,
+              "first": 1480.0,
+              "last": 3840.0,
+              "p90": 3780.0
+            },
+            "machine_reasons": {
+              "2": 15,
+              "3": 2
+            }
+          }
+        },
+        "primary/mailbox/family/personalizada": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/screening": {
+          "before": {
+            "machine": {
+              "count": 20,
+              "total": 34,
+              "rate": 0.5882352941176471,
+              "wilson95": [
+                0.42221593878812513,
+                0.7363403163612884
+              ]
+            },
+            "by_5s": {
+              "count": 19,
+              "total": 34,
+              "rate": 0.5588235294117647,
+              "wilson95": [
+                0.3945389925620307,
+                0.7111651775375785
+              ]
+            },
+            "time_ms": {
+              "median": 3770.0,
+              "p95": 4880.0,
+              "first": 1680.0,
+              "last": 6200.0,
+              "p90": 4820.0
+            },
+            "machine_reasons": {
+              "2": 20
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 31,
+              "total": 34,
+              "rate": 0.9117647058823529,
+              "wilson95": [
+                0.7703951343719114,
+                0.9695340563253515
+              ]
+            },
+            "by_5s": {
+              "count": 29,
+              "total": 34,
+              "rate": 0.8529411764705882,
+              "wilson95": [
+                0.6987194350454784,
+                0.9355055855521754
+              ]
+            },
+            "time_ms": {
+              "median": 3820.0,
+              "p95": 5520.0,
+              "first": 1680.0,
+              "last": 5540.0,
+              "p90": 4820.0
+            },
+            "machine_reasons": {
+              "2": 31
+            }
+          }
+        },
+        "primary/screening/experiment/other_group_retrospective": {
+          "before": {
+            "machine": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "by_5s": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "time_ms": {
+              "median": 3240.0,
+              "p95": 3740.0,
+              "first": 2760.0,
+              "last": 3740.0,
+              "p90": 3740.0
+            },
+            "machine_reasons": {
+              "2": 6
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "by_5s": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "time_ms": {
+              "median": 3240.0,
+              "p95": 3740.0,
+              "first": 2760.0,
+              "last": 3740.0,
+              "p90": 3740.0
+            },
+            "machine_reasons": {
+              "2": 6
+            }
+          }
+        },
+        "primary/screening/experiment/used_group": {
+          "before": {
+            "machine": {
+              "count": 14,
+              "total": 26,
+              "rate": 0.5384615384615384,
+              "wilson95": [
+                0.35457938746858797,
+                0.7124414646960878
+              ]
+            },
+            "by_5s": {
+              "count": 13,
+              "total": 26,
+              "rate": 0.5,
+              "wilson95": [
+                0.32060593525759046,
+                0.6793940647424095
+              ]
+            },
+            "time_ms": {
+              "median": 4120.0,
+              "p95": 6200.0,
+              "first": 1680.0,
+              "last": 6200.0,
+              "p90": 4880.0
+            },
+            "machine_reasons": {
+              "2": 14
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 25,
+              "total": 26,
+              "rate": 0.9615384615384616,
+              "wilson95": [
+                0.8110722109696525,
+                0.9931780150064565
+              ]
+            },
+            "by_5s": {
+              "count": 23,
+              "total": 26,
+              "rate": 0.8846153846153846,
+              "wilson95": [
+                0.7102409678828636,
+                0.9599675537638939
+              ]
+            },
+            "time_ms": {
+              "median": 4120.0,
+              "p95": 5520.0,
+              "first": 1680.0,
+              "last": 5540.0,
+              "p90": 4880.0
+            },
+            "machine_reasons": {
+              "2": 25
+            }
+          }
+        }
+      },
+      "missed": {
+        "mailbox": [
+          "R190",
+          "R667"
+        ],
+        "screening": [
+          "E28",
+          "R480",
+          "R498"
+        ]
+      },
+      "guards": {
+        "R015": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "X002": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "R190": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 4080.0
+        },
+        "N038": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N066": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N030": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N031": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "R667": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        }
+      },
+      "r190_alternate_mailbox": {
+        "count": 134,
+        "total": 135,
+        "rate": 0.9925925925925926,
+        "wilson95": [
+          0.9592359169993797,
+          0.9986912117537255
+        ]
+      }
+    },
+    "pcma": {
+      "groups": {
+        "primary/human": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/mailbox": {
+          "before": {
+            "machine": {
+              "count": 54,
+              "total": 136,
+              "rate": 0.39705882352941174,
+              "wilson95": [
+                0.3187421647577285,
+                0.48103109106977365
+              ]
+            },
+            "by_5s": {
+              "count": 38,
+              "total": 136,
+              "rate": 0.27941176470588236,
+              "wilson95": [
+                0.2108551863368588,
+                0.36008750472207457
+              ]
+            },
+            "time_ms": {
+              "median": 2290.0,
+              "p95": 9800.0,
+              "first": 1760.0,
+              "last": 9980.0,
+              "p90": 9460.0
+            },
+            "machine_reasons": {
+              "2": 52,
+              "3": 2
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 134,
+              "total": 136,
+              "rate": 0.9852941176470589,
+              "wilson95": [
+                0.9479682711340823,
+                0.9959578085362643
+              ]
+            },
+            "by_5s": {
+              "count": 122,
+              "total": 136,
+              "rate": 0.8970588235294118,
+              "wilson95": [
+                0.8346183375297825,
+                0.9376848185641372
+              ]
+            },
+            "time_ms": {
+              "median": 2640.0,
+              "p95": 7760.0,
+              "first": 1480.0,
+              "last": 9400.0,
+              "p90": 3840.0
+            },
+            "machine_reasons": {
+              "2": 132,
+              "3": 2
+            }
+          }
+        },
+        "primary/mailbox/family/aviso_a_revisar": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/mailbox/family/cobranca": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 11,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.25883296696803165
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 11,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.25883296696803165
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 11,
+              "total": 11,
+              "rate": 1.0,
+              "wilson95": [
+                0.7411670330319684,
+                1
+              ]
+            },
+            "by_5s": {
+              "count": 11,
+              "total": 11,
+              "rate": 1.0,
+              "wilson95": [
+                0.7411670330319684,
+                1
+              ]
+            },
+            "time_ms": {
+              "median": 2000.0,
+              "p95": 2040.0,
+              "first": 2000.0,
+              "last": 2040.0,
+              "p90": 2040.0
+            },
+            "machine_reasons": {
+              "2": 11
+            }
+          }
+        },
+        "primary/mailbox/family/convite_e_caixa_postal": {
+          "before": {
+            "machine": {
+              "count": 30,
+              "total": 36,
+              "rate": 0.8333333333333334,
+              "wilson95": [
+                0.6810920568872054,
+                0.9212955240498188
+              ]
+            },
+            "by_5s": {
+              "count": 30,
+              "total": 36,
+              "rate": 0.8333333333333334,
+              "wilson95": [
+                0.6810920568872054,
+                0.9212955240498188
+              ]
+            },
+            "time_ms": {
+              "median": 2220.0,
+              "p95": 2320.0,
+              "first": 2040.0,
+              "last": 2320.0,
+              "p90": 2300.0
+            },
+            "machine_reasons": {
+              "2": 30
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 36,
+              "total": 36,
+              "rate": 1.0,
+              "wilson95": [
+                0.9035813714055363,
+                1
+              ]
+            },
+            "by_5s": {
+              "count": 36,
+              "total": 36,
+              "rate": 1.0,
+              "wilson95": [
+                0.9035813714055363,
+                1
+              ]
+            },
+            "time_ms": {
+              "median": 2000.0,
+              "p95": 2640.0,
+              "first": 1800.0,
+              "last": 2680.0,
+              "p90": 2080.0
+            },
+            "machine_reasons": {
+              "2": 36
+            }
+          }
+        },
+        "primary/mailbox/family/correio_de_voz": {
+          "before": {
+            "machine": {
+              "count": 16,
+              "total": 70,
+              "rate": 0.22857142857142856,
+              "wilson95": [
+                0.14588063222572437,
+                0.33950331593984906
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 70,
+              "rate": 0.0,
+              "wilson95": [
+                3.469446951953614e-18,
+                0.0520230624102669
+              ]
+            },
+            "time_ms": {
+              "median": 9240.0,
+              "p95": 9980.0,
+              "first": 8080.0,
+              "last": 9980.0,
+              "p90": 9900.0
+            },
+            "machine_reasons": {
+              "2": 16
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 70,
+              "total": 70,
+              "rate": 1.0,
+              "wilson95": [
+                0.9479769375897331,
+                1
+              ]
+            },
+            "by_5s": {
+              "count": 58,
+              "total": 70,
+              "rate": 0.8285714285714286,
+              "wilson95": [
+                0.7238335196785457,
+                0.8991227535947075
+              ]
+            },
+            "time_ms": {
+              "median": 2960.0,
+              "p95": 8480.0,
+              "first": 1480.0,
+              "last": 9400.0,
+              "p90": 7440.0
+            },
+            "machine_reasons": {
+              "2": 70
+            }
+          }
+        },
+        "primary/mailbox/family/mailbox": {
+          "before": {
+            "machine": {
+              "count": 8,
+              "total": 17,
+              "rate": 0.47058823529411764,
+              "wilson95": [
+                0.26165106442409447,
+                0.6903676493999557
+              ]
+            },
+            "by_5s": {
+              "count": 8,
+              "total": 17,
+              "rate": 0.47058823529411764,
+              "wilson95": [
+                0.26165106442409447,
+                0.6903676493999557
+              ]
+            },
+            "time_ms": {
+              "median": 1770.0,
+              "p95": 3840.0,
+              "first": 1760.0,
+              "last": 3840.0,
+              "p90": 3840.0
+            },
+            "machine_reasons": {
+              "2": 6,
+              "3": 2
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 17,
+              "total": 17,
+              "rate": 1.0,
+              "wilson95": [
+                0.8156818649911481,
+                0.9999999999999998
+              ]
+            },
+            "by_5s": {
+              "count": 17,
+              "total": 17,
+              "rate": 1.0,
+              "wilson95": [
+                0.8156818649911481,
+                0.9999999999999998
+              ]
+            },
+            "time_ms": {
+              "median": 1480.0,
+              "p95": 3840.0,
+              "first": 1480.0,
+              "last": 3840.0,
+              "p90": 3780.0
+            },
+            "machine_reasons": {
+              "2": 15,
+              "3": 2
+            }
+          }
+        },
+        "primary/mailbox/family/personalizada": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/screening": {
+          "before": {
+            "machine": {
+              "count": 20,
+              "total": 34,
+              "rate": 0.5882352941176471,
+              "wilson95": [
+                0.42221593878812513,
+                0.7363403163612884
+              ]
+            },
+            "by_5s": {
+              "count": 19,
+              "total": 34,
+              "rate": 0.5588235294117647,
+              "wilson95": [
+                0.3945389925620307,
+                0.7111651775375785
+              ]
+            },
+            "time_ms": {
+              "median": 3770.0,
+              "p95": 4880.0,
+              "first": 1680.0,
+              "last": 6200.0,
+              "p90": 4820.0
+            },
+            "machine_reasons": {
+              "2": 20
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 31,
+              "total": 34,
+              "rate": 0.9117647058823529,
+              "wilson95": [
+                0.7703951343719114,
+                0.9695340563253515
+              ]
+            },
+            "by_5s": {
+              "count": 29,
+              "total": 34,
+              "rate": 0.8529411764705882,
+              "wilson95": [
+                0.6987194350454784,
+                0.9355055855521754
+              ]
+            },
+            "time_ms": {
+              "median": 3820.0,
+              "p95": 5520.0,
+              "first": 1680.0,
+              "last": 5540.0,
+              "p90": 4820.0
+            },
+            "machine_reasons": {
+              "2": 31
+            }
+          }
+        },
+        "primary/screening/experiment/other_group_retrospective": {
+          "before": {
+            "machine": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "by_5s": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "time_ms": {
+              "median": 3240.0,
+              "p95": 3740.0,
+              "first": 2760.0,
+              "last": 3740.0,
+              "p90": 3740.0
+            },
+            "machine_reasons": {
+              "2": 6
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "by_5s": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "time_ms": {
+              "median": 3240.0,
+              "p95": 3740.0,
+              "first": 2760.0,
+              "last": 3740.0,
+              "p90": 3740.0
+            },
+            "machine_reasons": {
+              "2": 6
+            }
+          }
+        },
+        "primary/screening/experiment/used_group": {
+          "before": {
+            "machine": {
+              "count": 14,
+              "total": 26,
+              "rate": 0.5384615384615384,
+              "wilson95": [
+                0.35457938746858797,
+                0.7124414646960878
+              ]
+            },
+            "by_5s": {
+              "count": 13,
+              "total": 26,
+              "rate": 0.5,
+              "wilson95": [
+                0.32060593525759046,
+                0.6793940647424095
+              ]
+            },
+            "time_ms": {
+              "median": 4120.0,
+              "p95": 6200.0,
+              "first": 1680.0,
+              "last": 6200.0,
+              "p90": 4880.0
+            },
+            "machine_reasons": {
+              "2": 14
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 25,
+              "total": 26,
+              "rate": 0.9615384615384616,
+              "wilson95": [
+                0.8110722109696525,
+                0.9931780150064565
+              ]
+            },
+            "by_5s": {
+              "count": 23,
+              "total": 26,
+              "rate": 0.8846153846153846,
+              "wilson95": [
+                0.7102409678828636,
+                0.9599675537638939
+              ]
+            },
+            "time_ms": {
+              "median": 4120.0,
+              "p95": 5520.0,
+              "first": 1680.0,
+              "last": 5540.0,
+              "p90": 4880.0
+            },
+            "machine_reasons": {
+              "2": 25
+            }
+          }
+        }
+      },
+      "missed": {
+        "mailbox": [
+          "R190",
+          "R667"
+        ],
+        "screening": [
+          "E28",
+          "R480",
+          "R498"
+        ]
+      },
+      "guards": {
+        "R015": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "X002": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "R190": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 4080.0
+        },
+        "N038": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N066": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N030": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N031": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "R667": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        }
+      },
+      "r190_alternate_mailbox": {
+        "count": 134,
+        "total": 135,
+        "rate": 0.9925925925925926,
+        "wilson95": [
+          0.9592359169993797,
+          0.9986912117537255
+        ]
+      }
+    },
+    "pcmu": {
+      "groups": {
+        "primary/human": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/mailbox": {
+          "before": {
+            "machine": {
+              "count": 54,
+              "total": 136,
+              "rate": 0.39705882352941174,
+              "wilson95": [
+                0.3187421647577285,
+                0.48103109106977365
+              ]
+            },
+            "by_5s": {
+              "count": 38,
+              "total": 136,
+              "rate": 0.27941176470588236,
+              "wilson95": [
+                0.2108551863368588,
+                0.36008750472207457
+              ]
+            },
+            "time_ms": {
+              "median": 2250.0,
+              "p95": 9800.0,
+              "first": 1760.0,
+              "last": 9980.0,
+              "p90": 9420.0
+            },
+            "machine_reasons": {
+              "2": 52,
+              "3": 2
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 134,
+              "total": 136,
+              "rate": 0.9852941176470589,
+              "wilson95": [
+                0.9479682711340823,
+                0.9959578085362643
+              ]
+            },
+            "by_5s": {
+              "count": 123,
+              "total": 136,
+              "rate": 0.9044117647058824,
+              "wilson95": [
+                0.8433201759217401,
+                0.9432848904702151
+              ]
+            },
+            "time_ms": {
+              "median": 2580.0,
+              "p95": 7760.0,
+              "first": 1480.0,
+              "last": 9400.0,
+              "p90": 3780.0
+            },
+            "machine_reasons": {
+              "2": 132,
+              "3": 2
+            }
+          }
+        },
+        "primary/mailbox/family/aviso_a_revisar": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/mailbox/family/cobranca": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 11,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.25883296696803165
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 11,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.25883296696803165
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 11,
+              "total": 11,
+              "rate": 1.0,
+              "wilson95": [
+                0.7411670330319684,
+                1
+              ]
+            },
+            "by_5s": {
+              "count": 11,
+              "total": 11,
+              "rate": 1.0,
+              "wilson95": [
+                0.7411670330319684,
+                1
+              ]
+            },
+            "time_ms": {
+              "median": 2000.0,
+              "p95": 2040.0,
+              "first": 2000.0,
+              "last": 2040.0,
+              "p90": 2040.0
+            },
+            "machine_reasons": {
+              "2": 11
+            }
+          }
+        },
+        "primary/mailbox/family/convite_e_caixa_postal": {
+          "before": {
+            "machine": {
+              "count": 33,
+              "total": 36,
+              "rate": 0.9166666666666666,
+              "wilson95": [
+                0.7817330875072737,
+                0.9712513886640066
+              ]
+            },
+            "by_5s": {
+              "count": 33,
+              "total": 36,
+              "rate": 0.9166666666666666,
+              "wilson95": [
+                0.7817330875072737,
+                0.9712513886640066
+              ]
+            },
+            "time_ms": {
+              "median": 2220.0,
+              "p95": 2300.0,
+              "first": 2040.0,
+              "last": 2320.0,
+              "p90": 2300.0
+            },
+            "machine_reasons": {
+              "2": 33
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 36,
+              "total": 36,
+              "rate": 1.0,
+              "wilson95": [
+                0.9035813714055363,
+                1
+              ]
+            },
+            "by_5s": {
+              "count": 36,
+              "total": 36,
+              "rate": 1.0,
+              "wilson95": [
+                0.9035813714055363,
+                1
+              ]
+            },
+            "time_ms": {
+              "median": 2000.0,
+              "p95": 2640.0,
+              "first": 1800.0,
+              "last": 2680.0,
+              "p90": 2080.0
+            },
+            "machine_reasons": {
+              "2": 36
+            }
+          }
+        },
+        "primary/mailbox/family/correio_de_voz": {
+          "before": {
+            "machine": {
+              "count": 16,
+              "total": 70,
+              "rate": 0.22857142857142856,
+              "wilson95": [
+                0.14588063222572437,
+                0.33950331593984906
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 70,
+              "rate": 0.0,
+              "wilson95": [
+                3.469446951953614e-18,
+                0.0520230624102669
+              ]
+            },
+            "time_ms": {
+              "median": 9240.0,
+              "p95": 9980.0,
+              "first": 8080.0,
+              "last": 9980.0,
+              "p90": 9900.0
+            },
+            "machine_reasons": {
+              "2": 16
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 70,
+              "total": 70,
+              "rate": 1.0,
+              "wilson95": [
+                0.9479769375897331,
+                1
+              ]
+            },
+            "by_5s": {
+              "count": 59,
+              "total": 70,
+              "rate": 0.8428571428571429,
+              "wilson95": [
+                0.7401175342315778,
+                0.909923794401382
+              ]
+            },
+            "time_ms": {
+              "median": 2940.0,
+              "p95": 8480.0,
+              "first": 1480.0,
+              "last": 9400.0,
+              "p90": 7120.0
+            },
+            "machine_reasons": {
+              "2": 70
+            }
+          }
+        },
+        "primary/mailbox/family/mailbox": {
+          "before": {
+            "machine": {
+              "count": 5,
+              "total": 17,
+              "rate": 0.29411764705882354,
+              "wilson95": [
+                0.1327998961029523,
+                0.5313311006653983
+              ]
+            },
+            "by_5s": {
+              "count": 5,
+              "total": 17,
+              "rate": 0.29411764705882354,
+              "wilson95": [
+                0.1327998961029523,
+                0.5313311006653983
+              ]
+            },
+            "time_ms": {
+              "median": 1780.0,
+              "p95": 3840.0,
+              "first": 1760.0,
+              "last": 3840.0,
+              "p90": 3840.0
+            },
+            "machine_reasons": {
+              "2": 3,
+              "3": 2
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 17,
+              "total": 17,
+              "rate": 1.0,
+              "wilson95": [
+                0.8156818649911481,
+                0.9999999999999998
+              ]
+            },
+            "by_5s": {
+              "count": 17,
+              "total": 17,
+              "rate": 1.0,
+              "wilson95": [
+                0.8156818649911481,
+                0.9999999999999998
+              ]
+            },
+            "time_ms": {
+              "median": 1480.0,
+              "p95": 3840.0,
+              "first": 1480.0,
+              "last": 3840.0,
+              "p90": 3780.0
+            },
+            "machine_reasons": {
+              "2": 15,
+              "3": 2
+            }
+          }
+        },
+        "primary/mailbox/family/personalizada": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/screening": {
+          "before": {
+            "machine": {
+              "count": 21,
+              "total": 34,
+              "rate": 0.6176470588235294,
+              "wilson95": [
+                0.450410173444307,
+                0.7609981667549109
+              ]
+            },
+            "by_5s": {
+              "count": 20,
+              "total": 34,
+              "rate": 0.5882352941176471,
+              "wilson95": [
+                0.42221593878812513,
+                0.7363403163612884
+              ]
+            },
+            "time_ms": {
+              "median": 3740.0,
+              "p95": 4880.0,
+              "first": 1780.0,
+              "last": 6180.0,
+              "p90": 4820.0
+            },
+            "machine_reasons": {
+              "2": 21
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 31,
+              "total": 34,
+              "rate": 0.9117647058823529,
+              "wilson95": [
+                0.7703951343719114,
+                0.9695340563253515
+              ]
+            },
+            "by_5s": {
+              "count": 29,
+              "total": 34,
+              "rate": 0.8529411764705882,
+              "wilson95": [
+                0.6987194350454784,
+                0.9355055855521754
+              ]
+            },
+            "time_ms": {
+              "median": 3740.0,
+              "p95": 5520.0,
+              "first": 1780.0,
+              "last": 5540.0,
+              "p90": 4820.0
+            },
+            "machine_reasons": {
+              "2": 31
+            }
+          }
+        },
+        "primary/screening/experiment/other_group_retrospective": {
+          "before": {
+            "machine": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "by_5s": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "time_ms": {
+              "median": 3250.0,
+              "p95": 3740.0,
+              "first": 2760.0,
+              "last": 3740.0,
+              "p90": 3740.0
+            },
+            "machine_reasons": {
+              "2": 6
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "by_5s": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "time_ms": {
+              "median": 3250.0,
+              "p95": 3740.0,
+              "first": 2760.0,
+              "last": 3740.0,
+              "p90": 3740.0
+            },
+            "machine_reasons": {
+              "2": 6
+            }
+          }
+        },
+        "primary/screening/experiment/used_group": {
+          "before": {
+            "machine": {
+              "count": 15,
+              "total": 26,
+              "rate": 0.5769230769230769,
+              "wilson95": [
+                0.3894861374659171,
+                0.7445555668634343
+              ]
+            },
+            "by_5s": {
+              "count": 14,
+              "total": 26,
+              "rate": 0.5384615384615384,
+              "wilson95": [
+                0.35457938746858797,
+                0.7124414646960878
+              ]
+            },
+            "time_ms": {
+              "median": 4020.0,
+              "p95": 6180.0,
+              "first": 1780.0,
+              "last": 6180.0,
+              "p90": 4880.0
+            },
+            "machine_reasons": {
+              "2": 15
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 25,
+              "total": 26,
+              "rate": 0.9615384615384616,
+              "wilson95": [
+                0.8110722109696525,
+                0.9931780150064565
+              ]
+            },
+            "by_5s": {
+              "count": 23,
+              "total": 26,
+              "rate": 0.8846153846153846,
+              "wilson95": [
+                0.7102409678828636,
+                0.9599675537638939
+              ]
+            },
+            "time_ms": {
+              "median": 4120.0,
+              "p95": 5520.0,
+              "first": 1780.0,
+              "last": 5540.0,
+              "p90": 4880.0
+            },
+            "machine_reasons": {
+              "2": 25
+            }
+          }
+        }
+      },
+      "missed": {
+        "mailbox": [
+          "R190",
+          "R667"
+        ],
+        "screening": [
+          "E28",
+          "R480",
+          "R498"
+        ]
+      },
+      "guards": {
+        "R015": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "X002": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "R190": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 4080.0
+        },
+        "N038": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N066": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N030": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N031": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "R667": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        }
+      },
+      "r190_alternate_mailbox": {
+        "count": 134,
+        "total": 135,
+        "rate": 0.9925925925925926,
+        "wilson95": [
+          0.9592359169993797,
+          0.9986912117537255
+        ]
+      }
+    },
+    "g729": {
+      "groups": {
+        "primary/human": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/mailbox": {
+          "before": {
+            "machine": {
+              "count": 44,
+              "total": 136,
+              "rate": 0.3235294117647059,
+              "wilson95": [
+                0.2506882448444934,
+                0.40606590800265324
+              ]
+            },
+            "by_5s": {
+              "count": 25,
+              "total": 136,
+              "rate": 0.18382352941176472,
+              "wilson95": [
+                0.1277258888843886,
+                0.2572919683000826
+              ]
+            },
+            "time_ms": {
+              "median": 2920.0,
+              "p95": 9880.0,
+              "first": 1480.0,
+              "last": 9900.0,
+              "p90": 9680.0
+            },
+            "machine_reasons": {
+              "2": 42,
+              "3": 2
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 132,
+              "total": 136,
+              "rate": 0.9705882352941176,
+              "wilson95": [
+                0.9268181220474307,
+                0.9885041370268446
+              ]
+            },
+            "by_5s": {
+              "count": 117,
+              "total": 136,
+              "rate": 0.8602941176470589,
+              "wilson95": [
+                0.7920912512362259,
+                0.9087023533675163
+              ]
+            },
+            "time_ms": {
+              "median": 2680.0,
+              "p95": 7800.0,
+              "first": 1480.0,
+              "last": 9200.0,
+              "p90": 6840.0
+            },
+            "machine_reasons": {
+              "2": 130,
+              "3": 2
+            }
+          }
+        },
+        "primary/mailbox/family/aviso_a_revisar": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/mailbox/family/cobranca": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 11,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.25883296696803165
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 11,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.25883296696803165
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 11,
+              "total": 11,
+              "rate": 1.0,
+              "wilson95": [
+                0.7411670330319684,
+                1
+              ]
+            },
+            "by_5s": {
+              "count": 11,
+              "total": 11,
+              "rate": 1.0,
+              "wilson95": [
+                0.7411670330319684,
+                1
+              ]
+            },
+            "time_ms": {
+              "median": 2040.0,
+              "p95": 2040.0,
+              "first": 2040.0,
+              "last": 2040.0,
+              "p90": 2040.0
+            },
+            "machine_reasons": {
+              "2": 11
+            }
+          }
+        },
+        "primary/mailbox/family/convite_e_caixa_postal": {
+          "before": {
+            "machine": {
+              "count": 18,
+              "total": 36,
+              "rate": 0.5,
+              "wilson95": [
+                0.34474325409626827,
+                0.6552567459037317
+              ]
+            },
+            "by_5s": {
+              "count": 18,
+              "total": 36,
+              "rate": 0.5,
+              "wilson95": [
+                0.34474325409626827,
+                0.6552567459037317
+              ]
+            },
+            "time_ms": {
+              "median": 2320.0,
+              "p95": 2940.0,
+              "first": 1480.0,
+              "last": 2940.0,
+              "p90": 2900.0
+            },
+            "machine_reasons": {
+              "2": 18
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 36,
+              "total": 36,
+              "rate": 1.0,
+              "wilson95": [
+                0.9035813714055363,
+                1
+              ]
+            },
+            "by_5s": {
+              "count": 36,
+              "total": 36,
+              "rate": 1.0,
+              "wilson95": [
+                0.9035813714055363,
+                1
+              ]
+            },
+            "time_ms": {
+              "median": 2050.0,
+              "p95": 2680.0,
+              "first": 1480.0,
+              "last": 2720.0,
+              "p90": 2120.0
+            },
+            "machine_reasons": {
+              "2": 36
+            }
+          }
+        },
+        "primary/mailbox/family/correio_de_voz": {
+          "before": {
+            "machine": {
+              "count": 19,
+              "total": 70,
+              "rate": 0.2714285714285714,
+              "wilson95": [
+                0.18119599688188281,
+                0.38544311736281056
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 70,
+              "rate": 0.0,
+              "wilson95": [
+                3.469446951953614e-18,
+                0.0520230624102669
+              ]
+            },
+            "time_ms": {
+              "median": 9340.0,
+              "p95": 9900.0,
+              "first": 7880.0,
+              "last": 9900.0,
+              "p90": 9900.0
+            },
+            "machine_reasons": {
+              "2": 19
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 68,
+              "total": 70,
+              "rate": 0.9714285714285714,
+              "wilson95": [
+                0.9016774388157609,
+                0.9921293880545587
+              ]
+            },
+            "by_5s": {
+              "count": 53,
+              "total": 70,
+              "rate": 0.7571428571428571,
+              "wilson95": [
+                0.6450496077036256,
+                0.8424813887710942
+              ]
+            },
+            "time_ms": {
+              "median": 2980.0,
+              "p95": 8720.0,
+              "first": 1760.0,
+              "last": 9200.0,
+              "p90": 7800.0
+            },
+            "machine_reasons": {
+              "2": 68
+            }
+          }
+        },
+        "primary/mailbox/family/mailbox": {
+          "before": {
+            "machine": {
+              "count": 7,
+              "total": 17,
+              "rate": 0.4117647058823529,
+              "wilson95": [
+                0.21611056790214817,
+                0.6399455735700021
+              ]
+            },
+            "by_5s": {
+              "count": 7,
+              "total": 17,
+              "rate": 0.4117647058823529,
+              "wilson95": [
+                0.21611056790214817,
+                0.6399455735700021
+              ]
+            },
+            "time_ms": {
+              "median": 1800.0,
+              "p95": 3800.0,
+              "first": 1780.0,
+              "last": 3800.0,
+              "p90": 3800.0
+            },
+            "machine_reasons": {
+              "2": 5,
+              "3": 2
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 17,
+              "total": 17,
+              "rate": 1.0,
+              "wilson95": [
+                0.8156818649911481,
+                0.9999999999999998
+              ]
+            },
+            "by_5s": {
+              "count": 17,
+              "total": 17,
+              "rate": 1.0,
+              "wilson95": [
+                0.8156818649911481,
+                0.9999999999999998
+              ]
+            },
+            "time_ms": {
+              "median": 1520.0,
+              "p95": 3800.0,
+              "first": 1480.0,
+              "last": 3800.0,
+              "p90": 3780.0
+            },
+            "machine_reasons": {
+              "2": 15,
+              "3": 2
+            }
+          }
+        },
+        "primary/mailbox/family/personalizada": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/screening": {
+          "before": {
+            "machine": {
+              "count": 20,
+              "total": 34,
+              "rate": 0.5882352941176471,
+              "wilson95": [
+                0.42221593878812513,
+                0.7363403163612884
+              ]
+            },
+            "by_5s": {
+              "count": 20,
+              "total": 34,
+              "rate": 0.5882352941176471,
+              "wilson95": [
+                0.42221593878812513,
+                0.7363403163612884
+              ]
+            },
+            "time_ms": {
+              "median": 3780.0,
+              "p95": 4860.0,
+              "first": 1680.0,
+              "last": 4920.0,
+              "p90": 4560.0
+            },
+            "machine_reasons": {
+              "2": 20
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 31,
+              "total": 34,
+              "rate": 0.9117647058823529,
+              "wilson95": [
+                0.7703951343719114,
+                0.9695340563253515
+              ]
+            },
+            "by_5s": {
+              "count": 29,
+              "total": 34,
+              "rate": 0.8529411764705882,
+              "wilson95": [
+                0.6987194350454784,
+                0.9355055855521754
+              ]
+            },
+            "time_ms": {
+              "median": 3860.0,
+              "p95": 5620.0,
+              "first": 1680.0,
+              "last": 5640.0,
+              "p90": 4860.0
+            },
+            "machine_reasons": {
+              "2": 31
+            }
+          }
+        },
+        "primary/screening/experiment/other_group_retrospective": {
+          "before": {
+            "machine": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "by_5s": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "time_ms": {
+              "median": 3310.0,
+              "p95": 3820.0,
+              "first": 1980.0,
+              "last": 3820.0,
+              "p90": 3820.0
+            },
+            "machine_reasons": {
+              "2": 6
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "by_5s": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "time_ms": {
+              "median": 3310.0,
+              "p95": 3820.0,
+              "first": 1980.0,
+              "last": 3820.0,
+              "p90": 3820.0
+            },
+            "machine_reasons": {
+              "2": 6
+            }
+          }
+        },
+        "primary/screening/experiment/used_group": {
+          "before": {
+            "machine": {
+              "count": 14,
+              "total": 26,
+              "rate": 0.5384615384615384,
+              "wilson95": [
+                0.35457938746858797,
+                0.7124414646960878
+              ]
+            },
+            "by_5s": {
+              "count": 14,
+              "total": 26,
+              "rate": 0.5384615384615384,
+              "wilson95": [
+                0.35457938746858797,
+                0.7124414646960878
+              ]
+            },
+            "time_ms": {
+              "median": 3990.0,
+              "p95": 4920.0,
+              "first": 1680.0,
+              "last": 4920.0,
+              "p90": 4860.0
+            },
+            "machine_reasons": {
+              "2": 14
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 25,
+              "total": 26,
+              "rate": 0.9615384615384616,
+              "wilson95": [
+                0.8110722109696525,
+                0.9931780150064565
+              ]
+            },
+            "by_5s": {
+              "count": 23,
+              "total": 26,
+              "rate": 0.8846153846153846,
+              "wilson95": [
+                0.7102409678828636,
+                0.9599675537638939
+              ]
+            },
+            "time_ms": {
+              "median": 4140.0,
+              "p95": 5620.0,
+              "first": 1680.0,
+              "last": 5640.0,
+              "p90": 4920.0
+            },
+            "machine_reasons": {
+              "2": 25
+            }
+          }
+        }
+      },
+      "missed": {
+        "mailbox": [
+          "R190",
+          "R412",
+          "R578",
+          "R667"
+        ],
+        "screening": [
+          "E28",
+          "R480",
+          "R498"
+        ]
+      },
+      "guards": {
+        "R015": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "X002": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "R190": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 4080.0
+        },
+        "N038": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N066": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N030": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N031": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "R667": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        }
+      },
+      "r190_alternate_mailbox": {
+        "count": 132,
+        "total": 135,
+        "rate": 0.9777777777777777,
+        "wilson95": [
+          0.9367032029591469,
+          0.9924140873352181
+        ]
+      }
+    },
+    "opus-packets": {
+      "groups": {
+        "primary/human": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 130,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.02870156119443141
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/mailbox": {
+          "before": {
+            "machine": {
+              "count": 47,
+              "total": 136,
+              "rate": 0.34558823529411764,
+              "wilson95": [
+                0.2708961239581914,
+                0.4287637597830619
+              ]
+            },
+            "by_5s": {
+              "count": 35,
+              "total": 136,
+              "rate": 0.25735294117647056,
+              "wilson95": [
+                0.19125460902471453,
+                0.33678235114011207
+              ]
+            },
+            "time_ms": {
+              "median": 2320.0,
+              "p95": 9520.0,
+              "first": 1540.0,
+              "last": 9900.0,
+              "p90": 9180.0
+            },
+            "machine_reasons": {
+              "2": 45,
+              "3": 2
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 132,
+              "total": 136,
+              "rate": 0.9705882352941176,
+              "wilson95": [
+                0.9268181220474307,
+                0.9885041370268446
+              ]
+            },
+            "by_5s": {
+              "count": 121,
+              "total": 136,
+              "rate": 0.8897058823529411,
+              "wilson95": [
+                0.825989068198359,
+                0.9320121775975252
+              ]
+            },
+            "time_ms": {
+              "median": 2520.0,
+              "p95": 7480.0,
+              "first": 1440.0,
+              "last": 8920.0,
+              "p90": 3740.0
+            },
+            "machine_reasons": {
+              "2": 130,
+              "3": 2
+            }
+          }
+        },
+        "primary/mailbox/family/aviso_a_revisar": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/mailbox/family/cobranca": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 11,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.25883296696803165
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 11,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.25883296696803165
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 11,
+              "total": 11,
+              "rate": 1.0,
+              "wilson95": [
+                0.7411670330319684,
+                1
+              ]
+            },
+            "by_5s": {
+              "count": 11,
+              "total": 11,
+              "rate": 1.0,
+              "wilson95": [
+                0.7411670330319684,
+                1
+              ]
+            },
+            "time_ms": {
+              "median": 2040.0,
+              "p95": 2040.0,
+              "first": 2040.0,
+              "last": 2040.0,
+              "p90": 2040.0
+            },
+            "machine_reasons": {
+              "2": 11
+            }
+          }
+        },
+        "primary/mailbox/family/convite_e_caixa_postal": {
+          "before": {
+            "machine": {
+              "count": 31,
+              "total": 36,
+              "rate": 0.8611111111111112,
+              "wilson95": [
+                0.7134046961064381,
+                0.9391818499086716
+              ]
+            },
+            "by_5s": {
+              "count": 31,
+              "total": 36,
+              "rate": 0.8611111111111112,
+              "wilson95": [
+                0.7134046961064381,
+                0.9391818499086716
+              ]
+            },
+            "time_ms": {
+              "median": 2240.0,
+              "p95": 2880.0,
+              "first": 1540.0,
+              "last": 2880.0,
+              "p90": 2320.0
+            },
+            "machine_reasons": {
+              "2": 31
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 36,
+              "total": 36,
+              "rate": 1.0,
+              "wilson95": [
+                0.9035813714055363,
+                1
+              ]
+            },
+            "by_5s": {
+              "count": 36,
+              "total": 36,
+              "rate": 1.0,
+              "wilson95": [
+                0.9035813714055363,
+                1
+              ]
+            },
+            "time_ms": {
+              "median": 2000.0,
+              "p95": 2680.0,
+              "first": 1540.0,
+              "last": 2680.0,
+              "p90": 2120.0
+            },
+            "machine_reasons": {
+              "2": 36
+            }
+          }
+        },
+        "primary/mailbox/family/correio_de_voz": {
+          "before": {
+            "machine": {
+              "count": 13,
+              "total": 70,
+              "rate": 0.18571428571428572,
+              "wilson95": [
+                0.11187300001902035,
+                0.29225578206743313
+              ]
+            },
+            "by_5s": {
+              "count": 1,
+              "total": 70,
+              "rate": 0.014285714285714285,
+              "wilson95": [
+                0.002526246457890312,
+                0.07658187131208324
+              ]
+            },
+            "time_ms": {
+              "median": 8880.0,
+              "p95": 9900.0,
+              "first": 1780.0,
+              "last": 9900.0,
+              "p90": 9780.0
+            },
+            "machine_reasons": {
+              "2": 13
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 68,
+              "total": 70,
+              "rate": 0.9714285714285714,
+              "wilson95": [
+                0.9016774388157609,
+                0.9921293880545587
+              ]
+            },
+            "by_5s": {
+              "count": 57,
+              "total": 70,
+              "rate": 0.8142857142857143,
+              "wilson95": [
+                0.7077442179325669,
+                0.8881269999809797
+              ]
+            },
+            "time_ms": {
+              "median": 2960.0,
+              "p95": 8360.0,
+              "first": 1440.0,
+              "last": 8920.0,
+              "p90": 7480.0
+            },
+            "machine_reasons": {
+              "2": 68
+            }
+          }
+        },
+        "primary/mailbox/family/mailbox": {
+          "before": {
+            "machine": {
+              "count": 3,
+              "total": 17,
+              "rate": 0.17647058823529413,
+              "wilson95": [
+                0.061911266376209945,
+                0.4102945856883412
+              ]
+            },
+            "by_5s": {
+              "count": 3,
+              "total": 17,
+              "rate": 0.17647058823529413,
+              "wilson95": [
+                0.061911266376209945,
+                0.4102945856883412
+              ]
+            },
+            "time_ms": {
+              "median": 3740.0,
+              "p95": 3800.0,
+              "first": 1760.0,
+              "last": 3800.0,
+              "p90": 3800.0
+            },
+            "machine_reasons": {
+              "2": 1,
+              "3": 2
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 17,
+              "total": 17,
+              "rate": 1.0,
+              "wilson95": [
+                0.8156818649911481,
+                0.9999999999999998
+              ]
+            },
+            "by_5s": {
+              "count": 17,
+              "total": 17,
+              "rate": 1.0,
+              "wilson95": [
+                0.8156818649911481,
+                0.9999999999999998
+              ]
+            },
+            "time_ms": {
+              "median": 1480.0,
+              "p95": 3800.0,
+              "first": 1480.0,
+              "last": 3800.0,
+              "p90": 3740.0
+            },
+            "machine_reasons": {
+              "2": 15,
+              "3": 2
+            }
+          }
+        },
+        "primary/mailbox/family/personalizada": {
+          "before": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          },
+          "after": {
+            "machine": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "by_5s": {
+              "count": 0,
+              "total": 1,
+              "rate": 0.0,
+              "wilson95": [
+                0,
+                0.7934506856227626
+              ]
+            },
+            "time_ms": null,
+            "machine_reasons": {}
+          }
+        },
+        "primary/screening": {
+          "before": {
+            "machine": {
+              "count": 20,
+              "total": 34,
+              "rate": 0.5882352941176471,
+              "wilson95": [
+                0.42221593878812513,
+                0.7363403163612884
+              ]
+            },
+            "by_5s": {
+              "count": 19,
+              "total": 34,
+              "rate": 0.5588235294117647,
+              "wilson95": [
+                0.3945389925620307,
+                0.7111651775375785
+              ]
+            },
+            "time_ms": {
+              "median": 3810.0,
+              "p95": 4900.0,
+              "first": 1800.0,
+              "last": 6180.0,
+              "p90": 4820.0
+            },
+            "machine_reasons": {
+              "2": 20
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 31,
+              "total": 34,
+              "rate": 0.9117647058823529,
+              "wilson95": [
+                0.7703951343719114,
+                0.9695340563253515
+              ]
+            },
+            "by_5s": {
+              "count": 29,
+              "total": 34,
+              "rate": 0.8529411764705882,
+              "wilson95": [
+                0.6987194350454784,
+                0.9355055855521754
+              ]
+            },
+            "time_ms": {
+              "median": 3820.0,
+              "p95": 5540.0,
+              "first": 1800.0,
+              "last": 5560.0,
+              "p90": 4820.0
+            },
+            "machine_reasons": {
+              "2": 31
+            }
+          }
+        },
+        "primary/screening/experiment/other_group_retrospective": {
+          "before": {
+            "machine": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "by_5s": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "time_ms": {
+              "median": 3320.0,
+              "p95": 3800.0,
+              "first": 2760.0,
+              "last": 3800.0,
+              "p90": 3800.0
+            },
+            "machine_reasons": {
+              "2": 6
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "by_5s": {
+              "count": 6,
+              "total": 8,
+              "rate": 0.75,
+              "wilson95": [
+                0.409275430310169,
+                0.928520787247891
+              ]
+            },
+            "time_ms": {
+              "median": 3320.0,
+              "p95": 3800.0,
+              "first": 2760.0,
+              "last": 3800.0,
+              "p90": 3800.0
+            },
+            "machine_reasons": {
+              "2": 6
+            }
+          }
+        },
+        "primary/screening/experiment/used_group": {
+          "before": {
+            "machine": {
+              "count": 14,
+              "total": 26,
+              "rate": 0.5384615384615384,
+              "wilson95": [
+                0.35457938746858797,
+                0.7124414646960878
+              ]
+            },
+            "by_5s": {
+              "count": 13,
+              "total": 26,
+              "rate": 0.5,
+              "wilson95": [
+                0.32060593525759046,
+                0.6793940647424095
+              ]
+            },
+            "time_ms": {
+              "median": 4130.0,
+              "p95": 6180.0,
+              "first": 1800.0,
+              "last": 6180.0,
+              "p90": 4900.0
+            },
+            "machine_reasons": {
+              "2": 14
+            }
+          },
+          "after": {
+            "machine": {
+              "count": 25,
+              "total": 26,
+              "rate": 0.9615384615384616,
+              "wilson95": [
+                0.8110722109696525,
+                0.9931780150064565
+              ]
+            },
+            "by_5s": {
+              "count": 23,
+              "total": 26,
+              "rate": 0.8846153846153846,
+              "wilson95": [
+                0.7102409678828636,
+                0.9599675537638939
+              ]
+            },
+            "time_ms": {
+              "median": 4120.0,
+              "p95": 5540.0,
+              "first": 1800.0,
+              "last": 5560.0,
+              "p90": 4900.0
+            },
+            "machine_reasons": {
+              "2": 25
+            }
+          }
+        }
+      },
+      "missed": {
+        "mailbox": [
+          "R190",
+          "R412",
+          "R578",
+          "R667"
+        ],
+        "screening": [
+          "E28",
+          "R480",
+          "R498"
+        ]
+      },
+      "guards": {
+        "R015": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "X002": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "R190": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 4080.0
+        },
+        "N038": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N066": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N030": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "N031": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        },
+        "R667": {
+          "state": "HUMAN",
+          "reason": 4,
+          "ms": 10000.0
+        }
+      },
+      "r190_alternate_mailbox": {
+        "count": 132,
+        "total": 135,
+        "rate": 0.9777777777777777,
+        "wilson95": [
+          0.9367032029591469,
+          0.9924140873352181
+        ]
+      }
+    }
+  },
+  "transport": {
+    "calls": 29,
+    "channels": {
+      "pcm": {
+        "baseline": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 3
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 7
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "marked_packets": 0
+      },
+      "pcma": {
+        "baseline": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 3
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 7
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "marked_packets": 0
+      },
+      "pcmu": {
+        "baseline": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 2
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 7
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "marked_packets": 0
+      },
+      "g729": {
+        "baseline": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 3
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 6
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "marked_packets": 0
+      },
+      "opus-packets": {
+        "baseline": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 3
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 6
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "marked_packets": 0
+      },
+      "jitter-plc": {
+        "baseline": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 1
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 5
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "marked_packets": 1390
+      },
+      "g729-plc-random": {
+        "baseline": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 3
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 6
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "marked_packets": 1216
+      },
+      "g729-plc-burst": {
+        "baseline": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 3
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 6
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "marked_packets": 1216
+      },
+      "opus-packets-plc-random": {
+        "baseline": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 3
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 6
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "marked_packets": 1216
+      },
+      "opus-packets-plc-burst": {
+        "baseline": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 4
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 6
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "marked_packets": 1216
+      },
+      "noise15": {
+        "baseline": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 3
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 7
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "marked_packets": 0
+      },
+      "pcma-minus3": {
+        "baseline": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 3
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 7
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "marked_packets": 0
+      },
+      "pcma-plus3": {
+        "baseline": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 4
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 10,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 8,
+            "machine": 7
+          },
+          "screening": {
+            "n": 5,
+            "machine": 3
+          }
+        },
+        "marked_packets": 0
+      }
+    }
+  },
+  "expanded_transport": {
+    "calls": 303,
+    "channels": {
+      "g729-plc-burst": {
+        "baseline": {
+          "human": {
+            "n": 130,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 136,
+            "machine": 40
+          },
+          "screening": {
+            "n": 34,
+            "machine": 20
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 130,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 136,
+            "machine": 129
+          },
+          "screening": {
+            "n": 34,
+            "machine": 20
+          }
+        },
+        "marked_packets": 14155
+      },
+      "opus-packets-plc-random": {
+        "baseline": {
+          "human": {
+            "n": 130,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 136,
+            "machine": 49
+          },
+          "screening": {
+            "n": 34,
+            "machine": 20
+          }
+        },
+        "candidate": {
+          "human": {
+            "n": 130,
+            "machine": 0
+          },
+          "mailbox": {
+            "n": 136,
+            "machine": 128
+          },
+          "screening": {
+            "n": 34,
+            "machine": 20
+          }
+        },
+        "marked_packets": 14155
+      }
+    }
+  },
+  "cpu": {
+    "cpu-candidate-A": {
+      "sessions": 32,
+      "cpu": {
+        "producer_mean": 0.464,
+        "producer_peak_1s": 0.533,
+        "worker_mean": 6.064,
+        "worker_per_effective_session": 0.189,
+        "worker_peak_1s": 7.007,
+        "process_mean": 6.53
+      },
+      "rss": {
+        "bench_before_model": 4872,
+        "after_model": 8176,
+        "after_sessions": 19396,
+        "peak_sampled_during_replay": 21540,
+        "high_water_process": 21728,
+        "initial_delta_per_session": 350.625
+      },
+      "without_deadline": 0,
+      "processing_latency_us": {
+        "p95": 288,
+        "p99": 401,
+        "max": 2519
+      },
+      "state_inline_bytes": 224960
+    },
+    "cpu-candidate-B": {
+      "sessions": 32,
+      "cpu": {
+        "producer_mean": 0.471,
+        "producer_peak_1s": 0.593,
+        "worker_mean": 6.286,
+        "worker_per_effective_session": 0.196,
+        "worker_peak_1s": 6.933,
+        "process_mean": 6.759
+      },
+      "rss": {
+        "bench_before_model": 4772,
+        "after_model": 8148,
+        "after_sessions": 19348,
+        "peak_sampled_during_replay": 21644,
+        "high_water_process": 21832,
+        "initial_delta_per_session": 350.0
+      },
+      "without_deadline": 0,
+      "processing_latency_us": {
+        "p95": 296,
+        "p99": 399,
+        "max": 1749
+      },
+      "state_inline_bytes": 224960
+    },
+    "cpu-control-A": {
+      "sessions": 32,
+      "cpu": {
+        "producer_mean": 0.405,
+        "producer_peak_1s": 0.453,
+        "worker_mean": 5.136,
+        "worker_per_effective_session": 0.161,
+        "worker_peak_1s": 5.77,
+        "process_mean": 5.543
+      },
+      "rss": {
+        "bench_before_model": 3588,
+        "after_model": 7352,
+        "after_sessions": 13648,
+        "peak_sampled_during_replay": 15852,
+        "high_water_process": 16124,
+        "initial_delta_per_session": 196.75
+      },
+      "without_deadline": 0,
+      "processing_latency_us": {
+        "p95": 260,
+        "p99": 374,
+        "max": 2383
+      },
+      "state_inline_bytes": 70784
+    },
+    "cpu-control-B": {
+      "sessions": 32,
+      "cpu": {
+        "producer_mean": 0.516,
+        "producer_peak_1s": 0.576,
+        "worker_mean": 5.094,
+        "worker_per_effective_session": 0.159,
+        "worker_peak_1s": 5.788,
+        "process_mean": 5.612
+      },
+      "rss": {
+        "bench_before_model": 3832,
+        "after_model": 7404,
+        "after_sessions": 13700,
+        "peak_sampled_during_replay": 15840,
+        "high_water_process": 16100,
+        "initial_delta_per_session": 196.75
+      },
+      "without_deadline": 0,
+      "processing_latency_us": {
+        "p95": 2584,
+        "p99": 2721,
+        "max": 3334
+      },
+      "state_inline_bytes": 70784
+    },
+    "tonal-candidate": {
+      "sessions": 32,
+      "cpu": {
+        "producer_mean": 0.412,
+        "producer_peak_1s": 0.506,
+        "worker_mean": 6.617,
+        "worker_per_effective_session": 0.207,
+        "worker_peak_1s": 7.766,
+        "process_mean": 7.031
+      },
+      "rss": {
+        "bench_before_model": 4284,
+        "after_model": 7664,
+        "after_sessions": 19000,
+        "peak_sampled_during_replay": 20144,
+        "high_water_process": 20156,
+        "initial_delta_per_session": 354.25
+      },
+      "without_deadline": 0,
+      "processing_latency_us": {
+        "p95": 518,
+        "p99": 2914,
+        "max": 3218
+      },
+      "state_inline_bytes": 224960
+    },
+    "tonal-control": {
+      "sessions": 32,
+      "cpu": {
+        "producer_mean": 0.472,
+        "producer_peak_1s": 0.573,
+        "worker_mean": 5.332,
+        "worker_per_effective_session": 0.167,
+        "worker_peak_1s": 6.553,
+        "process_mean": 5.807
+      },
+      "rss": {
+        "bench_before_model": 3304,
+        "after_model": 6940,
+        "after_sessions": 13208,
+        "peak_sampled_during_replay": 14380,
+        "high_water_process": 14308,
+        "initial_delta_per_session": 195.875
+      },
+      "without_deadline": 0,
+      "processing_latency_us": {
+        "p95": 307,
+        "p99": 441,
+        "max": 853
+      },
+      "state_inline_bytes": 70784
+    }
+  }
+}

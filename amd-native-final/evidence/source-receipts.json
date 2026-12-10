@@ -1,0 +1,70 @@
+{
+  "clean": {
+    "lab_relative": "reports/amd-operational/sensibilidade-53762aede5c8.json",
+    "sha256": "50404e1f66c69d324adc7e4cfb1e1e172d5ae9d3ea56b3104d21698f1661cbfb"
+  },
+  "comparison_proof": {
+    "lab_relative": "reports/amd-operational/verificacao-53762aede5c8.json",
+    "sha256": "243dd45ee29ed6937cc8a44386e1879250e4a862a65725b0871c533b6b945950"
+  },
+  "prefix_proof": {
+    "lab_relative": "reports/amd-operational/prefixos-53762aede5c8.json",
+    "sha256": "3deed05a7e3dbd78d1c7b8f71d92521abdf24ea8a1ec3a13086a938555d29b1e"
+  },
+  "alternate_r190": {
+    "lab_relative": "reports/amd-operational/revisao-r190-20261209.json",
+    "sha256": "821b56cabe18491848f96d4b7bdf1ed10fe6e3ac0e5ebaf019726b44879b360d"
+  },
+  "round_report": {
+    "lab_relative": "reports/amd-operational/relatorio-sensibilidade-20261209.md",
+    "sha256": "631808d901dcc7db91fcad04b2c16070a837dbc60cb98da23e1ce10e1a2de38b"
+  },
+  "original_release_manifest": {
+    "lab_relative": "reports/amd-operational/candidato-20261209-53762aede5c8/SHA256SUMS",
+    "sha256": "dba0d7dd17155bb9ec995037ed0ce43106dbec0dbd2effdd51a79fa15aead8d4"
+  },
+  "transport": {
+    "lab_relative": "experiments/normalization/sensitivity_20261209/transport-53762aede5c8.json",
+    "sha256": "c7b831b6b0b9f2833396f71e0aff9d12340be7c470c8736b4c4a8a5cce09f222"
+  },
+  "expanded_transport": {
+    "lab_relative": "experiments/normalization/sensitivity_20261209/plc-expanded-53762aede5c8.json",
+    "sha256": "e3c78316f203a61d936d405fb43dc8abada74742b6595e0f7fe24b2f7d02a45d"
+  },
+  "frozen_corpus": {
+    "lab_relative": "reports/amd-operational/corpus-com-contingencia.jsonl",
+    "sha256": "7a1c270a625981ee3d5f5375be288452a98e75ea3d31a96c192939e3f5d10955"
+  },
+  "cpu-candidate-A": {
+    "lab_relative": "research/operational_calibration/sensitivity-bench/53762aede5c8/cpu-candidate-A.json",
+    "sha256": "1e388616468b6ff1cec194dd9d5f31155228660950655340988645bddc54969f"
+  },
+  "cpu-candidate-B": {
+    "lab_relative": "research/operational_calibration/sensitivity-bench/53762aede5c8/cpu-candidate-B.json",
+    "sha256": "39661e7ccb2769ab633c805d34d4150ddd297b385c3fc0042366b2f1fb179926"
+  },
+  "cpu-control-A": {
+    "lab_relative": "research/operational_calibration/sensitivity-bench/53762aede5c8/cpu-control-A.json",
+    "sha256": "05fe282f9ac50c81559bb788b316a7d6176bc36f32910402b7e1d2884c5a80c5"
+  },
+  "cpu-control-B": {
+    "lab_relative": "research/operational_calibration/sensitivity-bench/53762aede5c8/cpu-control-B.json",
+    "sha256": "d89d7ed61e73f5754f2799204e81945d27558d81e22b8ac1dd398c368003c138"
+  },
+  "tonal-candidate": {
+    "lab_relative": "research/operational_calibration/sensitivity-bench/53762aede5c8/tonal-candidate.json",
+    "sha256": "7f4d3a8c1daf88bb19996bd891785144adceea8b91ba6bd22447e18295957218"
+  },
+  "tonal-control": {
+    "lab_relative": "research/operational_calibration/sensitivity-bench/53762aede5c8/tonal-control.json",
+    "sha256": "424d1cc945c145472c747cdbeace2e93431e6fb116f7dd862a9b20bcc15137f2"
+  },
+  "abi": {
+    "lab_relative": "research/operational_calibration/sensitivity-bench/53762aede5c8/abi.log",
+    "sha256": "0d50e44a0c3d46615073e81996a5fe4993efdf2f9ca99615eb9c7bd8e26f836b"
+  },
+  "example": {
+    "lab_relative": "research/operational_calibration/sensitivity-bench/53762aede5c8/example.log",
+    "sha256": "618ab77335cd9b175ed2a51cc02893fa3cd35d54a0d4a07e8e831ad74a27570c"
+  }
+}

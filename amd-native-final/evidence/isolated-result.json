@@ -1,0 +1,18 @@
+{
+  "binary_sha256": "53762aede5c84119fda365db2d86183733da2d19ca80286de17a1eb84cdc0010",
+  "companions_sha256": {
+    "model.ort.encoder.bin": "4f4da86d0e885f842ea42cf1f735f0d4b3212cb9588785efb0d68586d0babd09",
+    "model.ort.decoder.bin": "34f70ff706e65b82623cd7a649b646667e05ab568972ea9f0f1fcc81bb56317f",
+    "model.ort.stft.bin": "70eff04bcca52fd878cf8b91368b3f475e0968847a544d485973741dda953569"
+  },
+  "wav_sha256": "f613009491245d191c882687bd34521704fe660d21499ce0a96addd9a5bc03ac",
+  "reference_label": null,
+  "state": "MACHINE",
+  "decision_ms": 2960.0,
+  "label": 2,
+  "reason": 2,
+  "decision_samples": 23680,
+  "packets_processed": 148,
+  "rejected": 0,
+  "status": 2
+}

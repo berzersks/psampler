@@ -1,0 +1,43 @@
+{
+  "screening-window.json": {
+    "supplemental_window_ms": 6500,
+    "baseline_window_ms": 10000,
+    "postal_window_ms": 10000,
+    "source_sha256": "249a80bdc6da8db581b7a7ff529bd9f76eedb119c6e6c00941e9d2e2972ca5c4"
+  },
+  "route-windows.json": {
+    "windows_ms": [
+      5000,
+      5000,
+      10000,
+      5000,
+      3000
+    ],
+    "source_sha256": "919a49f7b7e3f4323709bf02eaf285872806331982e24bb11eacc20dac45d41d",
+    "comparison_build": "3154bb3910e5b1632bc5a8b379a1aefaa41c50de7ae3c1e628a6916dbad9868e"
+  },
+  "registration.json": {
+    "bank_sha256": "27e0ac980eec5cc739839b3e851f1dba523242d1bfd10d8a085f1b8e11957a23",
+    "calibration_sha256": "6b56c3610dec16554ab16c07702fd03c0d91dd24f0497836b4377c56ef31cf0f",
+    "source_sha256": "45b03cc8840d41ed701526f684fbba73d95c307f33fe0640a21e9ae70cd14977",
+    "feature_matcher_sha256": "6920e037e98e4c84f75d084581aa2e327341670a84195a240b182ff943de98e3"
+  },
+  "truncation.json": {
+    "freeze_sha256": "b95152ec4c8e1714c859362313fe0dce1218188fa37830a6ed1f0419954652ef",
+    "source_sha256": "087df46b406a191c2ab771eb67f2c8553678a0cf0b17718d5e9719180a12939e",
+    "cut": 1.0
+  },
+  "short-prompt.json": {
+    "freeze_sha256": "b8ed396b275539255f455b95739d41e19ce694fee75a9e31423c168154c66f7b",
+    "bank_sha256": "24d4399277d0e11e6be3ec55a3163795b7a4a9056e7d9045213745206ad71e66",
+    "source_sha256": "5b34575a06e0d492e2ba57ff510faa8af9a19111328c50f520ec022742d5724e"
+  },
+  "strict-predeclared.json": {
+    "calibration_sha256": "bee770370bf604c62ef026f88a41e0754166ac2d336716716b8022fe9b328720",
+    "cut": 0.345435,
+    "development_max": 0.230290532,
+    "main_freeze_sha256": "b8ed396b275539255f455b95739d41e19ce694fee75a9e31423c168154c66f7b",
+    "method": "Ponto secundário pré-declarado antes de abrir o replay real: 1,5 vezes o pior custo leave-one-component-out entre os nove positivos DEV nos cinco canais, limitado pelo corte de segurança CAL.",
+    "protocol_sha256": "11121b2b50e164a57a3a3a467f2c8b308142e31ea08dfbf2b1512d139105d161"
+  }
+}

@@ -66,3 +66,68 @@ final class AcousticFingerprintDetector
     public function metrics(): array {}
     public function reset(): void {}
 }
+
+#ifdef PSAMPLER_HAVE_NATIVE_AMD
+/**
+ * @not-serializable
+ * @no-dynamic-properties
+ */
+final class NativeAmdModel
+{
+    public const PROFILE = '53762aede5c8';
+    public const ABI_VERSION = 1;
+
+    public function __construct() {}
+}
+
+/**
+ * @not-serializable
+ * @no-dynamic-properties
+ */
+final class NativeAmdSession
+{
+    public const OK = 0;
+    public const BUSY = 1;
+    public const DONE = 2;
+    public const INVALID = -1;
+    public const OVERLOAD = -2;
+    public const RUNTIME = -3;
+
+    public const PENDING = 0;
+    public const HUMAN = 1;
+    public const MACHINE = 2;
+
+    public const REASON_NONE = 0;
+    public const REASON_EXPRESSION = 2;
+    public const REASON_PERIODIC_TONE = 3;
+    public const REASON_WINDOW_END = 4;
+    public const REASON_DISCONTINUITY = 5;
+    public const REASON_OVERLOAD = 6;
+    public const REASON_RUNTIME = 7;
+
+    public const SAMPLE_RATE = 8000;
+    public const PACKET_SAMPLES = 160;
+    public const WINDOW_SAMPLES = 80000;
+
+    public function __construct(NativeAmdModel $model) {}
+    public function submit(string $pcm, bool $substituted = false): int {}
+    public function submitBuffer(PcmBuffer $pcm, bool $substituted = false): int {}
+    public function finish(string $tail = ""): int {}
+    public function work(int $phoneticBudget = 8): int {}
+    public function snapshot(): array {}
+    public function discontinuity(): int {}
+    public function reset(): int {}
+}
+
+/**
+ * @not-serializable
+ * @no-dynamic-properties
+ */
+final class NativeAmdBatch
+{
+    public const MAX_SESSIONS = 32;
+
+    public function __construct(NativeAmdModel $model, int $capacity = 32) {}
+    public function tick(array $sessions, int $phoneticBudget = 8): int {}
+}
+#endif
