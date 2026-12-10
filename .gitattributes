@@ -25,3 +25,6 @@
 *.pdf binary -eol
 *.zip binary -eol
 *.gz binary -eol
+
+# The frozen AMD manifest covers the original bytes, including text line endings.
+amd-native-final/** -text -eol
